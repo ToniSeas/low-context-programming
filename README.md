@@ -29,33 +29,35 @@ Nothing in it is new, on purpose. LCP takes practices that were proven long befo
 
 We gave the same requests to the same AI, with LCP and without it, three times each. There are two small programs, a command-line program in Go and a website in Astro, and four requests for each. The later ones change what the earlier ones asked for. You can [read them side by side and run them](examples/README.md).
 
-| Average | expenses, without | expenses, with | website, without | website, with | Result of with |
+| Average | expenses, without | expenses, with | website, without | website, with | Result |
 | --- | --- | --- | --- | --- | --- |
 | Checks that fail | 0.0 | 0.0 | 0.0 | 0.0 | no difference (chance 1.00) |
 | Breaks that its own tests miss | 2% | 2% | 21% | 3% | no difference (chance 0.16) |
-| Lines to read for the last change | 430 | 215 | 155 | 141 | better (chance 0.03) |
+| Lines to read for the last change, without tests | 430 | 215 | 155 | 141 | better (chance 0.03) |
 | Code in functions with over 10 branches | 23% | 3% | 0% | 0% | better (chance 0.10) |
-| Cost of the AI | $0.76 | $1.68 | $1.23 | $2.00 | worse (chance 0.01) |
-| Characters that the AI looked at | 97,595 | 187,754 | 126,902 | 211,138 | worse (chance 0.01) |
+| Cost of the AI | $0.76 | $2.05 | $1.23 | $2.14 | worse (chance 0.01) |
+| Characters that the AI looked at | 97,595 | 276,775 | 126,902 | 257,741 | worse (chance 0.01) |
+| Lines of code, without tests | 430 | 623 | 404 | 508 | worse (chance 0.01) |
 
-Less is better in every row. The chance says how often such a difference appears when the runs are shuffled.
+Less is better in every row, and the result is that of LCP. The chance says how often such a difference appears when the programs are shuffled between the two groups.
 
 **What you get**
 
-- Less to read, when the program gives the AI a reason to make a heap. In Go, the version without LCP is one file with everything, and you open all of it for every change. With LCP you open half as much.
+- Less code to read, when the program gives the AI a reason to make a heap. In Go, the version without LCP is one file with everything, and you open all of it for every change. With LCP you open half as much code.
 - Functions that fit in your head. In Go, 3 % of the code is in very complex functions, and without LCP 23 %.
-- Facts in one place. In the published website with LCP, the new discount is one line of code. Without LCP it is in three places, and you have to know them all.
+- Fewer places to forget. In the published website with LCP, the new discount is one line of code. Without LCP it is in three places. It isn't perfect: the opening hours are in two places in both.
 - A first page that says where to go for each usual change, and lists what was assumed and what was left out.
 
 **What you pay**
 
-- 1.6 to 2.2 times the money. The AI looks at twice as much text, and writes more tests.
-- More files, and three to four times as many lines of tests. A small change touches more files, each for a small reason.
+- 1.7 to 2.7 times the money, and about three to four times the wait. LCP makes the AI try its own work with a second pair of eyes, and that costs.
+- More code: 26 % more on the website and 45 % more in Go, in more files. A strict AI also covers more cases than you may want in a small tool.
+- Three to four times as many lines of tests. If you also read the tests that a change touches, there is hardly less to read than without LCP.
 - Your attention before the code. The list of behaviours only helps if you read it.
 
 **What it didn't change**
 
-- Whether the program works. Without LCP the AI did everything that was asked too.
+- Whether the program works. Without LCP, all programs passed our checks too.
 - In Go, the tests noticed almost every mistake that we put in on purpose, with and without LCP. On the website, they missed a fifth without LCP and almost none with it, but with three tries each that may still be chance.
 - The website was already well divided without LCP, because Astro asks for small files. There was hardly less to read, and nothing complex in either version.
 
@@ -109,7 +111,7 @@ Then run `apm install` and `apm compile`, and commit the result. To update, chan
 | OpenCode | `AGENTS.md` | `~/.config/opencode/AGENTS.md` |
 | Another one | Look for "rules" or "instructions" in its documentation | |
 
-We tried `AGENTS.md` in a project with Claude Code 2.1.358, Codex 0.180.0 and OpenCode 2.6.7. In all three the page was there in a new session, in a resumed one, after the context was compacted, and in a subagent. The files for all projects were tried the same way with Codex and OpenCode, but not with Claude Code.
+We hid a word in the page and asked for it. With `AGENTS.md` in a project, we did that in Claude Code 2.1.358, Codex 0.180.0 and OpenCode 2.6.7, the last two with a stand-in for the model that recorded what it was sent. In all three the page was there in a new session, in a resumed one, after the context was compacted, and in a subagent. The files for all projects were tried the same way with Codex and OpenCode, but not with Claude Code.
 
 ### Checking that it's there
 

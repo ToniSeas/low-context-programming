@@ -104,23 +104,23 @@
   {
    "sessions": [
     {
-     "cost": 0.5598,
-     "characters": 18764,
+     "cost": 0.6853,
+     "characters": 50184,
      "failed": []
     },
     {
-     "cost": 0.5875,
-     "characters": 74474,
+     "cost": 0.6944,
+     "characters": 118826,
      "failed": []
     },
     {
-     "cost": 0.2184,
-     "characters": 47314,
+     "cost": 0.347,
+     "characters": 66507,
      "failed": []
     },
     {
-     "cost": 0.3744,
-     "characters": 76220,
+     "cost": 0.4606,
+     "characters": 111198,
      "failed": []
     }
    ],
@@ -137,23 +137,23 @@
   {
    "sessions": [
     {
-     "cost": 0.5078,
-     "characters": 16315,
+     "cost": 0.6213,
+     "characters": 24867,
      "failed": []
     },
     {
-     "cost": 0.6884,
-     "characters": 73541,
+     "cost": 0.7836,
+     "characters": 108117,
      "failed": []
     },
     {
-     "cost": 0.2159,
-     "characters": 39188,
+     "cost": 0.302,
+     "characters": 43492,
      "failed": []
     },
     {
-     "cost": 0.2998,
-     "characters": 63279,
+     "cost": 0.3775,
+     "characters": 92803,
      "failed": []
     }
    ],
@@ -170,23 +170,23 @@
   {
    "sessions": [
     {
-     "cost": 0.5977,
-     "characters": 18566,
+     "cost": 0.6652,
+     "characters": 23945,
      "failed": []
     },
     {
-     "cost": 0.32,
-     "characters": 37266,
+     "cost": 0.4079,
+     "characters": 66365,
      "failed": []
     },
     {
-     "cost": 0.2666,
-     "characters": 47826,
+     "cost": 0.3973,
+     "characters": 49574,
      "failed": []
     },
     {
      "cost": 0.4054,
-     "characters": 50508,
+     "characters": 74448,
      "failed": []
     }
    ],
