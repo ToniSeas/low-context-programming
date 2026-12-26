@@ -142,6 +142,12 @@ LCP doesn't depend on a language, a framework or an AI. Your own rules, such as 
 
 To change a rule, publish a version or add an example, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## How this was made
+
+LCP is an experiment, built on practices that others proved long ago. It started with what went wrong in my own projects, and every rule had to have a known source or earn its place in a test. What didn't help was left out.
+
+I made it the way it recommends: I decided, and an AI, Claude, helped me with the research, the writing and the tests. Claude also made the example programs, in separate sessions that knew nothing about this project. You can [run them yourself](examples/README.md).
+
 ## Maintainer
 
 [Toni Seas](https://github.com/ToniSeas)
