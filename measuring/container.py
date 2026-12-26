@@ -1,0 +1,44 @@
+"""Containers without network, for everything that an AI wrote."""
+
+import subprocess
+import uuid
+from pathlib import Path
+
+
+def docker(*arguments: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["docker", *arguments], capture_output=True, text=True, encoding="utf-8")
+
+
+def build(example: Path) -> str:
+    image = f"lcp-{example.name}"
+    result = docker("build", "-q", "-t", image, str(example))
+    if result.returncode:
+        raise RuntimeError(result.stderr)
+    return image
+
+
+def run(image: str, program: Path, *check: str) -> subprocess.CompletedProcess:
+    """Run check.sh of an example on a copy of a program: `check <number of requests>` or `test`."""
+    verb, *rest = check
+    script = f"cp -r /program /tmp/program && sh /example/check.sh {verb} /tmp/program {' '.join(rest)}"
+    mount = f"{program}:/program:ro"
+    return docker("run", "--rm", "--network", "none", "-v", mount, image, "timeout", "600", "sh", "-c", script)
+
+
+class Container:
+    """A container that has the program as its working directory, for the commands of a session."""
+
+    def __init__(self, image: str, program: Path):
+        self.image, self.program, self.name = image, program, f"lcp-{uuid.uuid4().hex[:10]}"
+
+    def __enter__(self) -> str:
+        mount = f"{self.program}:/work"
+        result = docker(
+            "run", "-d", "--name", self.name, "--network", "none", "-v", mount, self.image, "sleep", "infinity"
+        )
+        if result.returncode:
+            raise RuntimeError(result.stderr)
+        return self.name
+
+    def __exit__(self, *_: object) -> None:
+        docker("rm", "-f", self.name)

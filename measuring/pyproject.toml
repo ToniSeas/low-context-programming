@@ -1,0 +1,11 @@
+[project]
+name = "measuring"
+version = "0"
+requires-python = ">=3.12"
+dependencies = ["lizard==1.26.2", "pytest>=9", "ruff"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "C90", "SIM"]
