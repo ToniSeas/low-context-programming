@@ -104,7 +104,10 @@ await check("Spanish prices", 2, async () => {
   return [`${RYE[1]} €`, "3,50 €", "0,60 €", "18,00 €"].every((price) => body.includes(price)) && !body.includes("€3.50");
 });
 await check("Spanish days, and no English ones", 2, async () => {
-  const body = await text("/es/");
+  await open("/es/");
+  // The title of a post that isn't translated stays in English, and it may name a day.
+  await page.locator('a[href*="/news/"]').evaluateAll((links) => links.forEach((link) => link.remove()));
+  const body = await page.locator("body").innerText();
   return /lunes/i.test(body) && /domingo/i.test(body) && !/monday|sunday|tuesday/i.test(body);
 });
 await check("Spanish months in the news", 2, async () => {

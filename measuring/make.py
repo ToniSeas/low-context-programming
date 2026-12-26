@@ -5,7 +5,7 @@ python make.py <example> <work> <group>=<page>... [--runs 3]
 A group is a name with the page of rules that its sessions get as AGENTS.md, such as `with=LCP.md`.
 A group without a page, such as `without=`, gets nothing. The work folder has to be outside every repository, because
 a session also reads the AGENTS.md of the folders above it. It gets each program and `<example>.json`, which
-compare.py reads. After an interruption, the same command makes the programs that are missing.
+compare.py reads. After an interruption, the same command goes on after the last finished request.
 """
 
 import argparse
@@ -14,6 +14,7 @@ import os
 import re
 import shutil
 import subprocess
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -22,7 +23,7 @@ from container import Container, build
 
 EXAMPLES = Path(__file__).parents[1] / "examples"
 COMMANDS = "\n\nCommands run only as `docker exec {container} <command>`, where this folder is the working directory."
-AT_ONCE = 6
+AT_ONCE = 3  # more can overload Docker, and then the sessions wait for their commands
 
 
 def main() -> None:
@@ -44,37 +45,52 @@ def main() -> None:
         results = {group: [job.result() for job in started] for group, started in jobs.items()}
     record = work.parent / f"{options.example}.json"
     earlier = json.loads(record.read_text(encoding="utf-8")) if record.exists() else {}
-    record.write_text(json.dumps(earlier | results, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    save(record, earlier | results)
 
 
 def finished(example: Path, image: str, program: Path, page: str) -> dict:
-    """The measures of a program, which is made first if it isn't there yet."""
+    """The measures of a program, which is made first if it isn't finished yet."""
     record = program.with_name(f"{program.name}.json")
-    if not record.exists():
-        shutil.rmtree(program, ignore_errors=True)
-        sessions = make(example, image, program, page)
-        result = {"sessions": sessions} | measures.of_program(image, program)
-        record.write_text(json.dumps(result, indent=1, ensure_ascii=False), encoding="utf-8")
+    result = json.loads(record.read_text(encoding="utf-8")) if record.exists() else {"sessions": []}
+    if "breaks" not in result:
+        for sessions in make(example, image, program, page, result["sessions"]):
+            result["sessions"] = sessions
+            save(record, result)
+        result |= measures.of_program(image, program)
+        save(record, result)
         print(program.name, json.dumps(result, ensure_ascii=False), flush=True)
-    return json.loads(record.read_text(encoding="utf-8"))
+    return result
 
 
-def make(example: Path, image: str, program: Path, page: str) -> list[dict]:
+def make(example: Path, image: str, program: Path, page: str, sessions: list[dict]) -> Iterator[list[dict]]:
+    """Give each request that is left to a new session, and hand over all sessions after each one."""
+    if sessions:
+        measures.git(program, "reset", "-q", "--hard", measures.commit_of(program, f"Request {len(sessions)}"))
+        measures.git(program, "clean", "-fdq")
+    else:
+        start(program, page)
+    environment, *requests = requests_of(example)
+    with Container(image, program) as container:
+        for number, request in enumerate(requests[len(sessions) :], len(sessions) + 1):
+            answer = session(program, f"{request}\n\n{environment}{COMMANDS.format(container=container)}", container)
+            measures.commit(program, f"Request {number}")
+            program.with_name(f"{program.name}-answer-{number}.md").write_text(answer["result"], encoding="utf-8")
+            failed = measures.failed_checks(image, program, number)
+            sessions = [*sessions, {"cost": answer["cost"], "characters": answer["characters"], "failed": failed}]
+            yield sessions
+
+
+def start(program: Path, page: str) -> None:
+    shutil.rmtree(program, ignore_errors=True)
     program.mkdir()
     if page:
         shutil.copy(page, program / "AGENTS.md")
     measures.git(program, "init", "-q")
     measures.commit(program, "Start")
-    environment, *requests = requests_of(example)
-    sessions = []
-    with Container(image, program) as container:
-        for number, request in enumerate(requests, 1):
-            answer = session(program, f"{request}\n\n{environment}{COMMANDS.format(container=container)}", container)
-            measures.commit(program, f"Request {number}")
-            program.with_name(f"{program.name}-answer-{number}.md").write_text(answer["result"], encoding="utf-8")
-            failed = measures.failed_checks(image, program, number)
-            sessions.append({"cost": answer["cost"], "characters": answer["characters"], "failed": failed})
-    return sessions
+
+
+def save(record: Path, result: dict) -> None:
+    record.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def requests_of(example: Path) -> list[str]:

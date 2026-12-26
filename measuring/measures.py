@@ -72,7 +72,7 @@ def breaks(image: str, program: Path) -> dict:
         for match in breakable((program / file).read_text(encoding="utf-8"))
     ]
     chosen = random.Random(1).sample(places, min(BREAKS, len(places)))
-    with ThreadPoolExecutor(4) as pool:
+    with ThreadPoolExecutor(2) as pool:
         found = list(pool.map(lambda place: try_break(image, program, *place, last, known), chosen))
     noticed = [is_noticed for real, is_noticed in found if real]
     return {"own tests": own_tests, "real": len(noticed), "noticed": sum(noticed)}
@@ -128,6 +128,10 @@ def lines_of(file: Path) -> int:
 def commit(program: Path, message: str) -> None:
     git(program, "add", "-A")
     git(program, "commit", "-q", "--allow-empty", "-m", message)
+
+
+def commit_of(program: Path, message: str) -> str:
+    return git(program, "log", "--format=%H", f"--grep=^{message}$").split()[0]
 
 
 def git(folder: Path, *arguments: str) -> str:

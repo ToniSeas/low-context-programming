@@ -4,9 +4,15 @@ import subprocess
 import uuid
 from pathlib import Path
 
+LIMITS = ["--network", "none", "--cpus", "2", "--memory", "3g"]
+DOCKER_FAILED = 125
+
 
 def docker(*arguments: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["docker", *arguments], capture_output=True, text=True, encoding="utf-8")
+    result = subprocess.run(["docker", *arguments], capture_output=True, text=True, encoding="utf-8")
+    if result.returncode == DOCKER_FAILED or "error during connect" in result.stderr:
+        raise RuntimeError(result.stderr)
+    return result
 
 
 def build(example: Path) -> str:
@@ -22,7 +28,7 @@ def run(image: str, program: Path, *check: str) -> subprocess.CompletedProcess:
     verb, *rest = check
     script = f"cp -r /program /tmp/program && sh /example/check.sh {verb} /tmp/program {' '.join(rest)}"
     mount = f"{program}:/program:ro"
-    return docker("run", "--rm", "--network", "none", "-v", mount, image, "timeout", "600", "sh", "-c", script)
+    return docker("run", "--rm", *LIMITS, "-v", mount, image, "timeout", "600", "sh", "-c", script)
 
 
 class Container:
@@ -33,9 +39,7 @@ class Container:
 
     def __enter__(self) -> str:
         mount = f"{self.program}:/work"
-        result = docker(
-            "run", "-d", "--name", self.name, "--network", "none", "-v", mount, self.image, "sleep", "infinity"
-        )
+        result = docker("run", "-d", "--name", self.name, *LIMITS, "-v", mount, self.image, "sleep", "infinity")
         if result.returncode:
             raise RuntimeError(result.stderr)
         return self.name
