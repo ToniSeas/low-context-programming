@@ -49,7 +49,7 @@ Less is better in every row. The chance says how often such a difference appears
 
 **What you pay**
 
-- 1.6 to 2.2 times the money, and more waiting: the AI reads and tests more.
+- 1.6 to 2.2 times the money. The AI looks at twice as much text, and writes more tests.
 - More files, and three to four times as many lines of tests. A small change touches more files, each for a small reason.
 - Your attention before the code. The list of behaviours only helps if you read it.
 
@@ -127,7 +127,18 @@ Ask for what you want, as always. What changes is what comes back:
 
 In a project that already exists, nothing has to be converted. The AI lists the folders with old code, new features go in modules, and you decide what else moves, one module at a time.
 
-LCP doesn't name a language, a framework or an AI. Your own rules, such as the style of a language, go beside it.
+LCP doesn't depend on a language, a framework or an AI. Your own rules, such as the style of a language, go beside it.
+
+## What is in this repository
+
+| Place | What it is for |
+|---|---|
+| [LCP.md](LCP.md) | The page. `AGENTS.md`, `.apm/` and `examples/*/with/` have copies of it, and a test compares them |
+| [SOURCES.md](SOURCES.md) | Who defined each rule, and what speaks against it |
+| [examples/](examples/README.md) | The programs made with and without LCP, their hidden checks and their results |
+| [measuring/](CONTRIBUTING.md#changing-the-page) | Makes the programs of the examples, measures them and compares two pages |
+
+To change a rule, publish a version or add an example, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Maintainer
 
