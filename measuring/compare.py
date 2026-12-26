@@ -16,10 +16,14 @@ MEASURES = {
         lambda run: 1 - run["breaks"]["noticed"] / (run["breaks"]["real"] or 1),
         "{:.0%}",
     ),
-    "Lines to read for the last change": (lambda run: run["lines to read for the last change"], "{:.0f}"),
+    "Lines to read for the last change, without tests": (
+        lambda run: run["lines to read for the last change"],
+        "{:.0f}",
+    ),
     "Code in functions with over 10 branches": (lambda run: run["complex code"], "{:.0%}"),
     "Cost of the AI": (lambda run: sum(session["cost"] for session in run["sessions"]), "${:.2f}"),
     "Characters that the AI looked at": (lambda run: sum(s["characters"] for s in run["sessions"]), "{:,.0f}"),
+    "Lines of code, without tests": (lambda run: run["lines"], "{:.0f}"),
 }
 ONE_CHECK = 1
 SHARE = 0.2
@@ -41,7 +45,7 @@ def compare(before: str, after: str, files: list[Path]) -> tuple[str, str]:
         for file in files
     }
     groups = [f"{example}, {group}" for example in examples for group in (before, after)]
-    rows = [["Average", *groups, f"Result of {after}"], ["---"] * (len(groups) + 2)]
+    rows = [["Average", *groups, "Result"], ["---"] * (len(groups) + 2)]
     found = {}
     for name, (measure, form) in MEASURES.items():
         values = [([measure(run) for run in e[before]], [measure(run) for run in e[after]]) for e in examples.values()]
@@ -52,14 +56,12 @@ def compare(before: str, after: str, files: list[Path]) -> tuple[str, str]:
 
 
 def judge(name: str, values: Values) -> str:
-    """Worse needs only a difference that counts. Better must also be unlikely to come from chance."""
+    """A difference has to be large enough to count, and unlikely to come from chance."""
     before, after = mean(mean(a) for a, _ in values), mean(mean(b) for _, b in values)
     limit = ONE_CHECK if name == "Checks that fail" else SHARE * before
-    if after > before and after - before >= limit:
-        return "worse"
-    if after < before and before - after >= limit and chance(values) <= CHANCE:
-        return "better"
-    return "no difference"
+    if before == after or abs(after - before) < limit or chance(values) > CHANCE:
+        return "no difference"
+    return "better" if after < before else "worse"
 
 
 def verdict(found: dict[str, str]) -> str:

@@ -1,6 +1,6 @@
 # Contributing
 
-Questions and ideas go in [issues](https://github.com/ToniSeas/low-context-programming/issues). Pull requests are welcome. This repository follows [LCP](LCP.md) itself, and `uvx --with lizard pytest` runs every test. It needs [uv](https://docs.astral.sh/uv/) and Docker.
+Questions and ideas go in [issues](https://github.com/ToniSeas/low-context-programming/issues). Pull requests are welcome. This repository follows [LCP](LCP.md) itself, and `uvx --with lizard==1.26.2 pytest` runs every test. It needs [uv](https://docs.astral.sh/uv/) and Docker.
 
 ## Changing the page
 
@@ -23,16 +23,17 @@ An improvement to `LCP.md` has to be shown, not felt. The page has fooled us bef
    | Order | Measure | Differs from |
    |---|---|---|
    | 1 | Checks that fail | one more or one less, on average |
-   | 2 | Breaks put in on purpose that the program's own tests miss | 20 % |
-   | 3 | Lines in the files that a person opens for the last change | 20 % |
-   | 4 | Code in functions with over ten branches | 20 % |
-   | 5 | Cost | 20 % |
+   | 2 | Breaks that its own tests miss | 20 % |
+   | 3 | Lines to read for the last change, without tests | 20 % |
+   | 4 | Code in functions with over 10 branches | 20 % |
+   | 5 | Cost of the AI | 20 % |
    | 6 | Characters that the AI looked at | 20 % |
+   | 7 | Lines of code, without tests | 20 % |
 
-   Worse counts at once. Better counts only if shuffling the runs gives such a difference in at most one case of ten. When nothing differs, the change stays only if it makes the page shorter or corrects a mistake.
+   A difference counts only if shuffling the programs between the groups gives such a difference in at most one case of ten. When nothing differs, the change stays only if it makes the page shorter or corrects a mistake.
 5. **Publish what came out.** With a new page, the examples are made again: run 0 of each group goes in `examples/<example>/with` or `without`, and all numbers in its `results.json`. Run 0, also when it is the ugly one. Tests fail while the examples come from another page than `LCP.md`, or the table in the README has other numbers.
 
-The limits are fixed here so that nobody chooses them after seeing the numbers. To change one, change it in a pull request of its own. A check that turns out to be wrong is corrected, and then all programs of both groups are checked again, whichever group it helps.
+The limits are fixed here so that nobody chooses them after seeing the numbers. To change one, change it in a pull request of its own, and say why. It has happened once: at first, every large rise counted as worse, but then a third of the comparisons between two equal pages called one of them worse. A check that turns out to be wrong is corrected, and then all programs of both groups are checked again, whichever group it helps.
 
 ## Publishing a version
 

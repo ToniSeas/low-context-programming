@@ -8,7 +8,7 @@ import pytest
 
 ROOT = Path(__file__).parent
 sys.path.append(str(ROOT / "measuring"))
-from compare import compare
+from compare import CHANCE, MEASURES, ONE_CHECK, SHARE, compare
 
 PAGE = (ROOT / "LCP.md").read_text(encoding="utf-8")
 SOURCES = (ROOT / "SOURCES.md").read_text(encoding="utf-8")
@@ -32,6 +32,15 @@ def test_the_readme_installs_the_version_of_the_package():
     [version] = re.findall(r"^version: (.+)$", (ROOT / "apm.yml").read_text(encoding="utf-8"), re.M)
     installed = re.findall(r"low-context-programming[/#]v([\d.]+)", (ROOT / "README.md").read_text(encoding="utf-8"))
     assert installed and {*installed} == {version}, f"README.md installs {installed}, and apm.yml says {version}"
+
+
+def test_the_limits_of_a_comparison_are_those_of_the_tool():
+    text = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+    rows = re.findall(r"^   \| \d \| (.+?) \| (.+?) \|$", text, re.M)
+    limits = [f"{SHARE:.0%}".replace("%", " %")] * (len(MEASURES) - 1)
+    assert [name for name, _ in rows] == list(MEASURES), "CONTRIBUTING.md and compare.py have other measures"
+    assert [limit for _, limit in rows] == ["one more or one less, on average", *limits] and ONE_CHECK == 1
+    assert "one case of ten" in text and CHANCE == 0.1
 
 
 def test_the_readme_has_the_results_of_the_examples():

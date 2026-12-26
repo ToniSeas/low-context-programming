@@ -1,6 +1,6 @@
 from compare import chance, judge, verdict
 
-LINES = "Lines to read for the last change"
+LINES = "Lines to read for the last change, without tests"
 CHECKS = "Checks that fail"
 
 
@@ -20,8 +20,16 @@ def test_a_large_drop_that_chance_often_gives_is_no_difference():
     assert judge(LINES, [([50, 60, 190], [60, 70, 80])]) == "no difference"
 
 
-def test_a_large_rise_is_worse_even_if_it_may_be_chance():
-    assert judge(LINES, [([60, 70, 80], [50, 60, 190])]) == "worse"
+def test_a_large_rise_that_chance_rarely_gives_is_worse():
+    assert judge(LINES, [([60, 70, 80], [100, 110, 120])]) == "worse"
+
+
+def test_a_large_rise_that_chance_often_gives_is_no_difference():
+    assert judge(LINES, [([60, 70, 80], [50, 60, 190])]) == "no difference"
+
+
+def test_nothing_that_stays_at_zero_differs():
+    assert judge(LINES, [([0, 0, 0], [0, 0, 0])]) == "no difference"
 
 
 def test_a_difference_below_a_fifth_does_not_count():
