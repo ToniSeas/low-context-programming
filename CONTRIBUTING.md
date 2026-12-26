@@ -4,7 +4,7 @@ Questions and ideas go in [issues](https://github.com/ToniSeas/low-context-progr
 
 ## Changing the page
 
-An improvement to `LCP.md` has to be shown, not felt. The page has fooled us before: a rule that told the AI what to read looked obvious, was measured, changed nothing, and went.
+An improvement to `LCP.md` has to be shown, not felt. It is easy to be fooled: a rule that told the AI what to read looked obvious, was measured, changed nothing, and went.
 
 1. **Find who defined it.** A rule is a known practice with a source in [SOURCES.md](SOURCES.md). LCP doesn't invent rules or numbers that somebody else has already worked out.
 2. **Say what should change, before measuring.** Write in the pull request which measure should get better, and why.
@@ -17,7 +17,7 @@ An improvement to `LCP.md` has to be shown, not felt. The page has fooled us bef
    uv run python compare.py before after ~/lcp-runs/expenses.json ~/lcp-runs/website.json
    ```
 
-   It needs Docker, [uv](https://docs.astral.sh/uv/) and Claude Code. If you have no AI to spend, send the first two steps, and we measure it.
+   It needs Docker, [uv](https://docs.astral.sh/uv/) and Claude Code. If you have no AI to spend, send the first two steps, and I'll measure it.
 4. **The comparison decides.** It looks at the measures in this order, and the first one that differs settles it:
 
    | Order | Measure | Differs from |

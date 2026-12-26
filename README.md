@@ -27,7 +27,7 @@ Nothing in it is new, on purpose. LCP takes practices that were proven long befo
 
 ## Does it work?
 
-We gave the same requests to the same AI, with LCP and without it, three times each. There are two small programs, a command-line program in Go and a website in Astro, and four requests for each. The later ones change what the earlier ones asked for. You can [read them side by side and run them](examples/README.md).
+The same AI got the same requests, with LCP and without it, three times each. There are two small programs, a command-line program in Go and a website in Astro, and four requests for each. The later ones change what the earlier ones asked for. You can [read them side by side and run them](examples/README.md).
 
 | Average | expenses, without | expenses, with | website, without | website, with | Result |
 | --- | --- | --- | --- | --- | --- |
@@ -57,11 +57,11 @@ Less is better in every row, and the result is that of LCP. The chance says how 
 
 **What it didn't change**
 
-- Whether the program works. Without LCP, all programs passed our checks too.
-- In Go, the tests noticed almost every mistake that we put in on purpose, with and without LCP. On the website, they missed a fifth without LCP and almost none with it, but with three tries each that may still be chance.
+- Whether the program works. Without LCP, all programs passed the hidden checks too.
+- In Go, the tests noticed almost every mistake that was put in on purpose, with and without LCP. On the website, they missed a fifth without LCP and almost none with it, but with three tries each that may still be chance.
 - The website was already well divided without LCP, because Astro asks for small files. There was hardly less to read, and nothing complex in either version.
 
-So LCP isn't worth it for a script that you throw away next week. It is for what somebody still has to understand next year. That is also the part that we haven't shown: these are small programs with four changes, one AI model and no people with a stopwatch. If you try it on something bigger, [tell us](https://github.com/ToniSeas/low-context-programming/issues), also when it went badly.
+So LCP isn't worth it for a script that you throw away next week. It is for what somebody still has to understand next year. That is also the part that isn't shown yet: these are small programs with four changes, one AI model and no people with a stopwatch. If you try it on something bigger, [tell me](https://github.com/ToniSeas/low-context-programming/issues), also when it went badly.
 
 ## Install
 
@@ -111,7 +111,7 @@ Then run `apm install` and `apm compile`, and commit the result. To update, chan
 | OpenCode | `AGENTS.md` | `~/.config/opencode/AGENTS.md` |
 | Another one | Look for "rules" or "instructions" in its documentation | |
 
-We hid a word in the page and asked for it. With `AGENTS.md` in a project, we did that in Claude Code 2.1.358, Codex 0.180.0 and OpenCode 2.6.7, the last two with a stand-in for the model that recorded what it was sent. In all three the page was there in a new session, in a resumed one, after the context was compacted, and in a subagent. The files for all projects were tried the same way with Codex and OpenCode, but not with Claude Code.
+This was tried by hiding a word in the page and asking for it, with `AGENTS.md` in a project, in Claude Code 2.1.358, Codex 0.180.0 and OpenCode 2.6.7, the last two with a stand-in for the model that recorded what it was sent. In all three the page was there in a new session, in a resumed one, after the context was compacted, and in a subagent. The files for all projects were tried the same way with Codex and OpenCode, but not with Claude Code.
 
 ### Checking that it's there
 
@@ -148,8 +148,8 @@ To change a rule, publish a version or add an example, see [CONTRIBUTING.md](CON
 
 ## Contributing
 
-Questions, ideas and results that contradict ours are welcome in the [issues](https://github.com/ToniSeas/low-context-programming/issues). A change of the page has to show that it makes LCP better, and [CONTRIBUTING.md](CONTRIBUTING.md) says how that is measured.
+Questions, ideas and results that contradict these are welcome in the [issues](https://github.com/ToniSeas/low-context-programming/issues). A change of the page has to show that it makes LCP better, and [CONTRIBUTING.md](CONTRIBUTING.md) says how that is measured.
 
 ## License
 
-[MIT No Attribution](LICENSE). Copy the page into your projects, change it, and you don't have to mention us.
+[MIT No Attribution](LICENSE). Copy the page into your projects, change it, and you don't have to mention me.

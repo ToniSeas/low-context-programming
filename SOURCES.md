@@ -59,8 +59,8 @@ The context is that of a person. Nelson Cowan, [The Magical Mystery Four](https:
 | 15 | [Thresholds for size](https://sailresearch.github.io/sail-website/data/pdfs/QRS_2016_%20ThresholdsForSizeAndComplexityMetrics_ACaseStudyFromThePerpectiveOfDefectDensity.pdf), Yamashita and others, 2016 | Large files were "associated with fewer defects" than the same code in smaller ones | 500 lines is where to look again, and no limit. The number is the upper one that Clean Code calls typical (second-hand) |
 | 15 | [Most parameters](https://eslint.org/docs/latest/rules/max-params), ESLint, and [most branches](https://docs.astral.sh/ruff/settings/), Ruff, after McCabe | 3 parameters and 10 branches are what these tools allow when nobody sets another limit | The same numbers, as a place to look |
 | 16 | Same review guide, Google | Comments "explain why some code exists, and should not be explaining what some code is doing". Documentation of an interface expresses "how it should be used, and how it behaves when used" | As written |
-| 17 | [ARCHITECTURE.md](https://matklad.github.io/2021/02/06/ARCHITECTURE.md.html), Alex Kladov, 2021 | A short map that answers "where’s the thing that does X?" | The list of usual changes is ours. It is for people: for agents, overviews "are not helpful" ([arXiv 2602.11988](https://arxiv.org/abs/2602.11988)) |
-| 18 | [DRY](https://media.pragprog.com/titles/tpp20/dry.pdf), Thomas and Hunt | With the same thing in two places, "it isn't a question of whether you'll remember: it's a question of when you'll forget". Where a copy is needed, they generate it from one source | As written. A test that compares is ours, for texts that nothing can generate |
+| 17 | [ARCHITECTURE.md](https://matklad.github.io/2021/02/06/ARCHITECTURE.md.html), Alex Kladov, 2021 | A short map that answers "where’s the thing that does X?" | The list of usual changes is an addition of LCP. It is for people: for agents, overviews "are not helpful" ([arXiv 2602.11988](https://arxiv.org/abs/2602.11988)) |
+| 18 | [DRY](https://media.pragprog.com/titles/tpp20/dry.pdf), Thomas and Hunt | With the same thing in two places, "it isn't a question of whether you'll remember: it's a question of when you'll forget". Where a copy is needed, they generate it from one source | As written. A test that compares is an addition of LCP, for texts that nothing can generate |
 | 18 | Same text | Code that is the same while the knowledge differs is "a coincidence, not a duplication" | As written |
 | 19 | [Continuous integration](https://martinfowler.com/articles/continuousIntegration.html), Fowler | "Issue a single command" that builds the program and "runs a comprehensive suite of tests against it" | As written |
 | 19 | [Clear failure messages](https://abseil.io/resources/swe-book/html/ch12.html), Software Engineering at Google | A message expresses "the desired outcome, the actual outcome, and any relevant parameters" | The module or copy to look at is added |
@@ -79,7 +79,7 @@ The context is that of a person. Nelson Cowan, [The Magical Mystery Four](https:
 | Mutation testing | [mutmut](https://mutmut.readthedocs.io/en/latest/), as one of many tools | Finished programs are broken on purpose, to see if their own tests notice |
 | Cyclomatic complexity, Thomas McCabe, 1976 (second-hand) | Counted by [lizard](https://github.com/terryyin/lizard) | Share of the code in functions with over ten branches |
 
-A strict order of measures instead of weighted points is our choice. NASA allows both.
+A strict order of measures instead of weighted points is a choice of LCP. NASA allows both.
 
 ## Existing projects
 
