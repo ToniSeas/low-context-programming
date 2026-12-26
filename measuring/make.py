@@ -23,6 +23,8 @@ from container import Container, build
 
 EXAMPLES = Path(__file__).parents[1] / "examples"
 COMMANDS = "\n\nCommands run only as `docker exec {container} <command>`, where this folder is the working directory."
+MODEL = "claude-sonnet-5-6"
+TRANSCRIPTS = Path.home() / ".claude/projects"
 AT_ONCE = 3  # more can overload Docker, and then the sessions wait for their commands
 
 
@@ -102,7 +104,7 @@ def requests_of(example: Path) -> list[str]:
 def session(program: Path, prompt: str, container: str) -> dict:
     """Give a prompt to a new session of Claude Code without plugins. For another agent, change only this."""
     command = ["claude", "-p", "--setting-sources", "project", "--disable-slash-commands", "--strict-mcp-config"]
-    command += ["--model", "sonnet", "--output-format", "json", "--max-budget-usd", "4"]
+    command += ["--model", MODEL, "--output-format", "json", "--max-budget-usd", "4"]
     command += ["--permission-mode", "acceptEdits", "--permission-prompts", "none"]
     command += ["--allowedTools", f"Bash(docker exec {container} *),Read,Edit,Write,Glob,Grep"]
     env = {name: value for name, value in os.environ.items() if name not in ("CLAUDECODE", "VIRTUAL_ENV")}
@@ -117,9 +119,14 @@ def session(program: Path, prompt: str, container: str) -> dict:
     return {"result": answer["result"], "cost": round(answer["total_cost_usd"], 4), "characters": characters}
 
 
-def characters_read(session_id: str) -> int:
-    """How much text the session got from its tools: files, and output of commands."""
-    [transcript] = (Path.home() / ".claude/projects").glob(f"*/{session_id}.jsonl")
+def characters_read(session_id: str, transcripts: Path = TRANSCRIPTS) -> int:
+    """How much text a session and its subagents got from their tools: files, and output of commands."""
+    [transcript] = transcripts.glob(f"*/{session_id}.jsonl")
+    subagents = transcript.with_suffix("").glob("subagents/**/*.jsonl")
+    return sum(characters_in(file) for file in [transcript, *subagents])
+
+
+def characters_in(transcript: Path) -> int:
     sizes = {}  # by the id of the call, because a transcript can repeat a result
     for line in transcript.read_text(encoding="utf-8").splitlines():
         content = (json.loads(line).get("message") or {}).get("content")

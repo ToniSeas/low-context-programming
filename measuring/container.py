@@ -32,14 +32,30 @@ def run(image: str, program: Path, *check: str) -> subprocess.CompletedProcess:
 
 
 class Container:
-    """A container that has the program as its working directory, for the commands of a session."""
+    """A container that has the program as its working directory, for the commands of a session.
+
+    The folder of the example is empty in it, because the checks and the finished programs are there.
+    """
 
     def __init__(self, image: str, program: Path):
         self.image, self.program, self.name = image, program, f"lcp-{uuid.uuid4().hex[:10]}"
 
     def __enter__(self) -> str:
         mount = f"{self.program}:/work"
-        result = docker("run", "-d", "--name", self.name, *LIMITS, "-v", mount, self.image, "sleep", "infinity")
+        result = docker(
+            "run",
+            "-d",
+            "--name",
+            self.name,
+            *LIMITS,
+            "--tmpfs",
+            "/example",
+            "-v",
+            mount,
+            self.image,
+            "sleep",
+            "infinity",
+        )
         if result.returncode:
             raise RuntimeError(result.stderr)
         return self.name
