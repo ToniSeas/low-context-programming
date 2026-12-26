@@ -34,7 +34,7 @@ Values = list[tuple[list[float], list[float]]]  # for each example, the runs bef
 
 def main() -> None:
     before, after, *files = sys.argv[1:]
-    lines, result = compare(before, after, [Path(file) for file in files])
+    lines, result = compare(before, after, [Path(file).expanduser() for file in files])
     print(f"{lines}\n\n{result}")
 
 

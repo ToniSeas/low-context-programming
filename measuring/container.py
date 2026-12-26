@@ -1,11 +1,14 @@
 """Containers without network, for everything that an AI wrote."""
 
+import os
 import subprocess
 import uuid
 from pathlib import Path
 
 LIMITS = ["--network", "none", "--cpus", "2", "--memory", "3g"]
 DOCKER_FAILED = 125
+# On Linux, what a container makes as root can't be changed outside it. On Windows, Docker Desktop takes care of that.
+SAME_USER = ["--user", f"{os.getuid()}:{os.getgid()}", "--env", "HOME=/tmp"] if hasattr(os, "getuid") else []
 
 
 def docker(*arguments: str) -> subprocess.CompletedProcess:
@@ -48,6 +51,7 @@ class Container:
             "--name",
             self.name,
             *LIMITS,
+            *SAME_USER,
             "--tmpfs",
             "/example",
             "-v",

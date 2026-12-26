@@ -75,6 +75,12 @@ In the main folder of your project:
 curl -fsSL https://raw.githubusercontent.com/ToniSeas/low-context-programming/v1.0.0/LCP.md >> AGENTS.md
 ```
 
+In PowerShell on Windows, where `curl` is another command:
+
+```powershell
+irm https://raw.githubusercontent.com/ToniSeas/low-context-programming/v1.0.0/LCP.md | Add-Content AGENTS.md
+```
+
 This is enough to try it, or for one project that seldom changes its rules.
 
 ### Or install it as a version

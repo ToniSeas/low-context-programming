@@ -35,7 +35,7 @@ def main() -> None:
     parser.add_argument("groups", nargs="+", metavar="group=page")
     parser.add_argument("--runs", type=int, default=3)
     options = parser.parse_args()
-    example, work = EXAMPLES / options.example, options.work.resolve() / options.example
+    example, work = EXAMPLES / options.example, options.work.expanduser().resolve() / options.example
     work.mkdir(parents=True, exist_ok=True)
     image = build(example)
     groups = dict(group.split("=", 1) for group in options.groups)
