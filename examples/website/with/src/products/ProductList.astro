@@ -1,0 +1,80 @@
+---
+import { languageOf } from "../language/language";
+import DiscountNote from "./DiscountNote.astro";
+import { priceText } from "./price";
+
+const products = [
+  {
+    price: 5.2,
+    en: { name: "Rye loaf", description: "A dense, dark sourdough loaf of rye, with a firm crust." },
+    es: { name: "Pan de centeno", description: "Una hogaza de centeno con masa madre, densa y oscura, de corteza firme." },
+  },
+  {
+    price: 3.5,
+    en: { name: "Corn bread", description: "Golden, slightly sweet bread with a tender crumb." },
+    es: { name: "Pan de maíz", description: "Pan dorado y ligeramente dulce, de miga tierna." },
+  },
+  {
+    price: 0.6,
+    en: { name: "Roll", description: "A small crusty roll, good for breakfast." },
+    es: { name: "Panecillo", description: "Un panecillo crujiente, ideal para el desayuno." },
+  },
+  {
+    price: 18,
+    en: { name: "Cheesecake", description: "A whole baked cheesecake, creamy, on a crisp base." },
+    es: { name: "Tarta de queso", description: "Una tarta de queso entera al horno, cremosa, sobre una base crujiente." },
+  },
+];
+
+const language = languageOf(Astro.url);
+---
+
+<DiscountNote />
+<ul>
+  {products.map((product, index) => (
+    <li>
+      <h2><label for={`quantity-${index}`}>{product[language].name}</label></h2>
+      <p class="description">{product[language].description}</p>
+      <p class="price">{priceText(product.price, language)}</p>
+      <!-- Not type="number": that turns "2,5" into 25 in English and reads "1.000" as 1 in Spanish. -->
+      <input id={`quantity-${index}`} type="text" inputmode="numeric" autocomplete="off" placeholder="0" data-price={product.price} />
+    </li>
+  ))}
+</ul>
+<p role="status"></p>
+
+<script>
+  import { languageOf } from "../language/language";
+  import { orderTotal } from "./order";
+  import { priceText } from "./price";
+  import { orderTexts } from "./texts";
+
+  const language = languageOf(new URL(location.href));
+  const fields = [...document.querySelectorAll<HTMLInputElement>("input[data-price]")];
+  const status = document.querySelector('[role="status"]')!;
+
+  function showTotal() {
+    const { total, invalid } = orderTexts[language];
+    const typed = fields.map((field) => field.value.trim());
+    // Digits only. An empty field counts as 0.
+    if (!typed.every((text) => /^\d*$/.test(text))) {
+      status.textContent = invalid;
+      return;
+    }
+    const lines = fields.map((field, i) => ({ price: Number(field.dataset.price), quantity: Number(typed[i]) }));
+    status.textContent = `${total}: ${priceText(orderTotal(lines), language)}`;
+  }
+
+  for (const field of fields) field.addEventListener("input", showTotal);
+  // Also after going back to the page, when the browser fills the fields in again.
+  window.addEventListener("pageshow", showTotal);
+</script>
+
+<style>
+  ul { list-style: none; padding: 0; }
+  li { border-bottom: 1px solid var(--line); padding-bottom: 0.5rem; }
+  h2 { margin-bottom: 0; }
+  .price { font-weight: bold; }
+  input { font: inherit; width: 6rem; margin-bottom: 0.5rem; }
+  [role="status"] { font-size: 1.25rem; font-weight: bold; }
+</style>

@@ -1,0 +1,23 @@
+---
+/** The whole of one post. */
+import { render } from "astro:content";
+import { languageOf } from "../language/language";
+import NotTranslated from "./NotTranslated.astro";
+import PostDate from "./PostDate.astro";
+import type { Post } from "./posts";
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const { Content } = await render(post.source);
+---
+
+<article>
+  <h1 lang={post.language}>{post.title}</h1>
+  <p><PostDate date={post.date} /></p>
+  {post.language !== languageOf(Astro.url) && <NotTranslated />}
+  <div lang={post.language}>
+    <Content />
+  </div>
+</article>

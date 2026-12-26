@@ -1,0 +1,60 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { products } from '../../data/products';
+import { langPaths, priceLocales, ui, type Lang } from '../../i18n';
+
+export const getStaticPaths = langPaths;
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const euro = new Intl.NumberFormat(priceLocales[lang], { style: 'currency', currency: 'EUR' });
+---
+
+<Layout title={ui[lang].products}>
+  <h1>{ui[lang].products}</h1>
+  <p class="note">{ui[lang].discount}</p>
+  <ul class="products">
+    {products.map(({ name, description, price }, index) => (
+      <li>
+        <div>
+          <h2><label for={`quantity-${index}`}>{name[lang]}</label> <span class="price">{euro.format(price)}</span></h2>
+          <p>{description[lang]}</p>
+        </div>
+        {/* Shown by the script: without it there is no total to fill these in for. */}
+        <input id={`quantity-${index}`} type="number" min="0" step="1" inputmode="numeric" placeholder="0" data-price={price} hidden />
+      </li>
+    ))}
+  </ul>
+  <p class="total" role="status" data-locale={priceLocales[lang]} hidden>
+    {ui[lang].total}: <span>{euro.format(0)}</span>
+  </p>
+</Layout>
+
+<script>
+  import { orderTotal } from '../../lib/order';
+
+  const inputs = [...document.querySelectorAll<HTMLInputElement>('input[data-price]')];
+  const status = document.querySelector<HTMLElement>('.total')!;
+  const amount = status.querySelector('span')!;
+  const euro = new Intl.NumberFormat(status.dataset.locale, { style: 'currency', currency: 'EUR' });
+
+  function update() {
+    const lines = inputs.map((input) => ({
+      price: Number(input.dataset.price),
+      // An empty, negative or broken number counts as none.
+      quantity: input.validity.valid ? Number(input.value) : 0,
+    }));
+    amount.textContent = euro.format(orderTotal(lines));
+  }
+
+  for (const input of inputs) {
+    input.addEventListener('input', update);
+    input.hidden = false;
+  }
+  status.hidden = false;
+  // The browser may bring back what was typed before, when someone returns to the page.
+  window.addEventListener('pageshow', update);
+  update();
+</script>

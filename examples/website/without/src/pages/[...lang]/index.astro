@@ -1,0 +1,33 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PostList from '../../components/PostList.astro';
+import { openingHours } from '../../data/hours';
+import { langPaths, ui, type Lang } from '../../i18n';
+import { getPosts } from '../../lib/news';
+
+export const getStaticPaths = langPaths;
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const latest = (await getPosts(lang)).slice(0, 3);
+---
+
+<Layout>
+  <h1>{ui[lang].welcome}</h1>
+  <p class="note">{ui[lang].discount}</p>
+
+  <h2>{ui[lang].openingHours}</h2>
+  <dl>
+    {openingHours.map(({ days, hours }) => (
+      <Fragment>
+        <dt>{days[lang]}</dt>
+        <dd>{hours[lang]}</dd>
+      </Fragment>
+    ))}
+  </dl>
+
+  <h2>{ui[lang].latestNews}</h2>
+  <PostList posts={latest} />
+</Layout>

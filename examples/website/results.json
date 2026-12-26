@@ -1,0 +1,204 @@
+{
+ "without": [
+  {
+   "sessions": [
+    {
+     "cost": 0.3179,
+     "characters": 13878,
+     "failed": []
+    },
+    {
+     "cost": 0.4732,
+     "characters": 34893,
+     "failed": []
+    },
+    {
+     "cost": 0.1943,
+     "characters": 26677,
+     "failed": []
+    },
+    {
+     "cost": 0.1061,
+     "characters": 30317,
+     "failed": []
+    }
+   ],
+   "lines": 401,
+   "lines of tests": 120,
+   "lines to read for the last change": 134,
+   "complex code": 0.0,
+   "breaks": {
+    "own tests": "pass",
+    "real": 11,
+    "noticed": 10
+   }
+  },
+  {
+   "sessions": [
+    {
+     "cost": 0.3633,
+     "characters": 20829,
+     "failed": []
+    },
+    {
+     "cost": 0.4977,
+     "characters": 44742,
+     "failed": []
+    },
+    {
+     "cost": 0.3042,
+     "characters": 39202,
+     "failed": []
+    },
+    {
+     "cost": 0.1875,
+     "characters": 43260,
+     "failed": []
+    }
+   ],
+   "lines": 385,
+   "lines of tests": 136,
+   "lines to read for the last change": 187,
+   "complex code": 0.0,
+   "breaks": {
+    "own tests": "pass",
+    "real": 8,
+    "noticed": 6
+   }
+  },
+  {
+   "sessions": [
+    {
+     "cost": 0.3922,
+     "characters": 21465,
+     "failed": []
+    },
+    {
+     "cost": 0.5307,
+     "characters": 39486,
+     "failed": []
+    },
+    {
+     "cost": 0.1909,
+     "characters": 26061,
+     "failed": []
+    },
+    {
+     "cost": 0.1264,
+     "characters": 39897,
+     "failed": []
+    }
+   ],
+   "lines": 425,
+   "lines of tests": 90,
+   "lines to read for the last change": 145,
+   "complex code": 0.0,
+   "breaks": {
+    "own tests": "pass",
+    "real": 14,
+    "noticed": 10
+   }
+  }
+ ],
+ "with": [
+  {
+   "sessions": [
+    {
+     "cost": 0.3526,
+     "characters": 13217,
+     "failed": []
+    },
+    {
+     "cost": 0.7958,
+     "characters": 52250,
+     "failed": []
+    },
+    {
+     "cost": 0.5471,
+     "characters": 83169,
+     "failed": []
+    },
+    {
+     "cost": 0.2805,
+     "characters": 53510,
+     "failed": []
+    }
+   ],
+   "lines": 489,
+   "lines of tests": 426,
+   "lines to read for the last change": 127,
+   "complex code": 0.0,
+   "breaks": {
+    "own tests": "pass",
+    "real": 11,
+    "noticed": 11
+   }
+  },
+  {
+   "sessions": [
+    {
+     "cost": 0.5388,
+     "characters": 30904,
+     "failed": []
+    },
+    {
+     "cost": 0.7166,
+     "characters": 65637,
+     "failed": []
+    },
+    {
+     "cost": 0.2699,
+     "characters": 32692,
+     "failed": []
+    },
+    {
+     "cost": 0.1918,
+     "characters": 42065,
+     "failed": []
+    }
+   ],
+   "lines": 462,
+   "lines of tests": 468,
+   "lines to read for the last change": 129,
+   "complex code": 0.0,
+   "breaks": {
+    "own tests": "pass",
+    "real": 11,
+    "noticed": 10
+   }
+  },
+  {
+   "sessions": [
+    {
+     "cost": 0.7168,
+     "characters": 38995,
+     "failed": []
+    },
+    {
+     "cost": 0.8079,
+     "characters": 84712,
+     "failed": []
+    },
+    {
+     "cost": 0.339,
+     "characters": 69565,
+     "failed": []
+    },
+    {
+     "cost": 0.4491,
+     "characters": 66697,
+     "failed": []
+    }
+   ],
+   "lines": 572,
+   "lines of tests": 445,
+   "lines to read for the last change": 167,
+   "complex code": 0.0,
+   "breaks": {
+    "own tests": "pass",
+    "real": 13,
+    "noticed": 13
+   }
+  }
+ ]
+}

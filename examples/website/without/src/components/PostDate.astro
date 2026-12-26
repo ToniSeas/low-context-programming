@@ -1,0 +1,13 @@
+---
+import { dateLocales, splitUrl } from '../i18n';
+
+interface Props {
+  date: Date;
+}
+const { date } = Astro.props;
+const { lang } = splitUrl(Astro.url.pathname);
+// UTC, so that the day written in the post is the day shown, wherever the site is built.
+const text = date.toLocaleDateString(dateLocales[lang], { dateStyle: 'long', timeZone: 'UTC' });
+---
+
+<time datetime={date.toISOString().slice(0, 10)}>{text}</time>

@@ -1,0 +1,39 @@
+---
+import { render } from 'astro:content';
+import Layout from '../../../layouts/Layout.astro';
+import PostDate from '../../../components/PostDate.astro';
+import { langPaths, ui, type Lang } from '../../../i18n';
+import { getPosts, type Post } from '../../../lib/news';
+
+export async function getStaticPaths() {
+  const paths = await Promise.all(
+    langPaths().map(async ({ params, props }) =>
+      (await getPosts(props.lang)).map((post) => ({
+        params: { ...params, id: post.id },
+        props: { ...props, post },
+      })),
+    ),
+  );
+  return paths.flat();
+}
+
+interface Props {
+  lang: Lang;
+  post: Post;
+}
+const { lang, post } = Astro.props;
+const { Content } = await render(post.entry);
+// Set only where the post is in another language than the page around it.
+const postLang = post.lang === lang ? undefined : post.lang;
+---
+
+<Layout title={post.title}>
+  <article>
+    <h1 lang={postLang}>{post.title}</h1>
+    <p><PostDate date={post.date} /></p>
+    {postLang && <p class="note">{ui[lang].notTranslated}</p>}
+    <div lang={postLang}>
+      <Content />
+    </div>
+  </article>
+</Layout>

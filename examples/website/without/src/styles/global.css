@@ -1,0 +1,60 @@
+:root {
+  --paper: #fbf6ec;
+  --ink: #2e2218;
+  --crust: #8a4b17;
+  --corn: #f2c14e;
+  --line: #e4d6bd;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  max-width: 42rem;
+  min-height: 100vh;
+  padding: 0 1.25rem;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.0625rem/1.6 Georgia, 'Times New Roman', serif;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1; padding: 1rem 0 2rem; }
+h1, h2 { line-height: 1.25; }
+a { color: var(--crust); }
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  border-bottom: 4px solid var(--corn);
+}
+
+.brand { font-size: 1.5rem; font-weight: bold; }
+
+nav ul { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: 0; padding: 0 0 0.5rem; list-style: none; }
+nav a[aria-current] { color: var(--ink); font-weight: bold; text-decoration-thickness: 3px; }
+.language { margin-left: 0.75rem; }
+.note { border-left: 4px solid var(--corn); padding-left: 0.75rem; font-style: italic; }
+
+footer { border-top: 1px solid var(--line); font-size: 0.9rem; }
+
+dl, .posts, .products { padding: 0; list-style: none; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1.5rem; }
+dd { margin: 0; }
+
+.posts li, .products li { padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
+.posts time { display: block; font-size: 0.9rem; }
+
+.products h2 { display: flex; justify-content: space-between; gap: 1rem; margin: 0; font-size: 1.2rem; }
+.products p { margin: 0.25rem 0 0; }
+.price { white-space: nowrap; }
+.products li { display: flex; align-items: flex-start; gap: 1rem; }
+.products li > div { flex: 1; min-width: 0; }
+.products input { width: 4.5rem; padding: 0.25rem 0.5rem; border: 1px solid var(--crust); border-radius: 4px; font: inherit; color: inherit; background: #fff; }
+.products input:invalid { border: 2px solid #b3261e; }
+.total { text-align: right; font-size: 1.3rem; font-weight: bold; }

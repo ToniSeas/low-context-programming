@@ -1,0 +1,10 @@
+---
+import NotFound from '../views/NotFound.astro';
+---
+
+<NotFound />
+
+<!-- Many hosts show this one page for every missing address, also for those under /es/. -->
+<script is:inline>
+  if (location.pathname.startsWith('/es/')) location.replace('/es/404/');
+</script>

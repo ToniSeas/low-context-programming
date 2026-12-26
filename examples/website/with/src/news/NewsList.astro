@@ -1,0 +1,24 @@
+---
+/** All published posts, or only the `latest` ones, as links with their dates. */
+import { languageOf } from "../language/language";
+import NotTranslated from "./NotTranslated.astro";
+import PostDate from "./PostDate.astro";
+import { postAddress, publishedPosts } from "./posts";
+
+interface Props {
+  latest?: number;
+}
+const language = languageOf(Astro.url);
+const posts = (await publishedPosts(language)).slice(0, Astro.props.latest);
+---
+
+<ul>
+  {posts.map((post) => (
+    <li>
+      <a href={postAddress(language, post)} lang={post.language}>{post.title}</a>
+      <br />
+      <PostDate date={post.date} />
+      {post.language !== language && <NotTranslated />}
+    </li>
+  ))}
+</ul>

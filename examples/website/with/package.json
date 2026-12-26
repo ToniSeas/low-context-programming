@@ -1,0 +1,10 @@
+{
+  "name": "corn-and-rye",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "test": "astro check && vitest run"
+  }
+}

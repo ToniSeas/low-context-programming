@@ -1,0 +1,45 @@
+---
+import { addressIn, englishAddress, languageOf } from "../language/language";
+
+const language = languageOf(Astro.url);
+const texts = {
+  en: { main: "Main", home: "Home", news: "News", products: "Products" },
+  es: { main: "Principal", home: "Inicio", news: "Noticias", products: "Productos" },
+}[language];
+const links = [
+  { name: texts.home, address: "/" },
+  { name: texts.news, address: "/news/" },
+  { name: texts.products, address: "/products/" },
+];
+const here = englishAddress(Astro.url);
+
+/** "page" for the page itself, "true" for the section that a post is in. */
+function current(address: string) {
+  if (here === address) return "page";
+  if (address !== "/" && here.startsWith(address)) return "true";
+  return undefined;
+}
+
+// The other language is named in its own words.
+const other = language === "en" ? { code: "es" as const, name: "Español" } : { code: "en" as const, name: "English" };
+// The page for an unknown address is built once, so src/not-found corrects this link in the browser.
+const otherAddress = addressIn(other.code, here === "/404/" ? "/" : here);
+---
+
+<header>
+  <p class="name">Corn &amp; Rye</p>
+  <nav aria-label={texts.main}>
+    {links.map(({ name, address }) => (
+      <a href={addressIn(language, address)} aria-current={current(address)}>{name}</a>
+    ))}
+  </nav>
+  <p class="language"><a href={otherAddress} hreflang={other.code} lang={other.code} data-other-language>{other.name}</a></p>
+</header>
+
+<style>
+  header { border-bottom: 2px solid var(--line); padding-bottom: 1rem; }
+  .name { font-size: 1.75rem; font-weight: bold; margin-bottom: 0.5rem; }
+  nav { display: flex; gap: 1.5rem; }
+  .language { margin-bottom: 0; }
+  a[aria-current] { font-weight: bold; text-decoration-thickness: 3px; }
+</style>

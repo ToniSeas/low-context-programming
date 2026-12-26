@@ -1,0 +1,19 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import PostList from '../../../components/PostList.astro';
+import { langPaths, ui, type Lang } from '../../../i18n';
+import { getPosts } from '../../../lib/news';
+
+export const getStaticPaths = langPaths;
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const posts = await getPosts(lang);
+---
+
+<Layout title={ui[lang].news}>
+  <h1>{ui[lang].news}</h1>
+  <PostList posts={posts} />
+</Layout>

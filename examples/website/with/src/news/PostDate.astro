@@ -1,0 +1,12 @@
+---
+import { languageOf, locales } from "../language/language";
+
+interface Props {
+  date: Date;
+}
+const { date } = Astro.props;
+// A date in a post has no time and is read as UTC, so it is shown as UTC.
+const text = date.toLocaleDateString(locales[languageOf(Astro.url)], { dateStyle: "long", timeZone: "UTC" });
+---
+
+<time datetime={date.toISOString().slice(0, 10)}>{text}</time>

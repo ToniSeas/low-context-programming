@@ -1,0 +1,33 @@
+---
+import { localUrl, splitUrl, ui } from '../i18n';
+
+const { lang, path } = splitUrl(Astro.url.pathname);
+const links = [
+  { to: '/', label: ui[lang].home },
+  { to: '/news/', label: ui[lang].news },
+  { to: '/products/', label: ui[lang].products },
+];
+
+// "page" for the page itself, "true" for a page inside that section (a single post).
+function current(to: string) {
+  if (path === to) return 'page';
+  if (to !== '/' && path.startsWith(to)) return 'true';
+  return undefined;
+}
+
+const other = lang === 'en' ? 'es' : 'en';
+// The English "not found" page is built as a file, not as a folder like the other pages.
+const otherUrl = other === 'en' && path === '/404/' ? '/404.html' : localUrl(other, path);
+---
+
+<header>
+  <p class="brand">Corn &amp; Rye</p>
+  <nav aria-label={ui[lang].mainNav}>
+    <ul>
+      {links.map(({ to, label }) => (
+        <li><a href={localUrl(lang, to)} aria-current={current(to)}>{label}</a></li>
+      ))}
+      <li class="language"><a href={otherUrl} hreflang={other} lang={other}>{ui[other].languageName}</a></li>
+    </ul>
+  </nav>
+</header>

@@ -1,0 +1,15 @@
+---
+import { languageOf, languagePaths } from "../../language/language";
+import Page from "../../layout/Page.astro";
+import ProductList from "../../products/ProductList.astro";
+import { productsTitle } from "../../products/texts";
+
+export const getStaticPaths = languagePaths;
+
+const title = productsTitle[languageOf(Astro.url)];
+---
+
+<Page title={title}>
+  <h1>{title}</h1>
+  <ProductList />
+</Page>

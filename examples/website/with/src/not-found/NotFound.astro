@@ -1,0 +1,31 @@
+---
+import { addressIn, languageOf } from "../language/language";
+import { notFoundTexts } from "./texts";
+
+const language = languageOf(Astro.url);
+const texts = notFoundTexts[language];
+---
+
+<h1>{texts.title}</h1>
+<p>{texts.before} <a href={addressIn(language, "/")}>{texts.link}</a>.</p>
+
+<script>
+  // A web server gives /404.html, in English, for every unknown address. Under /es/
+  // the Spanish page takes its place. The link to the other language is then set.
+  import { addressIn, englishAddress, languageOf } from "../language/language";
+
+  const url = new URL(location.href);
+  const language = languageOf(url);
+
+  async function correct() {
+    if (language === "es" && document.documentElement.lang !== "es") {
+      const response = await fetch("/es/404/");
+      const spanish = new DOMParser().parseFromString(await response.text(), "text/html");
+      document.documentElement.replaceWith(document.adoptNode(spanish.documentElement));
+    }
+    // The link in the header, see src/layout/Header.astro.
+    const link = document.querySelector<HTMLAnchorElement>("[data-other-language]");
+    if (link) link.href = addressIn(language === "es" ? "en" : "es", englishAddress(url));
+  }
+  correct();
+</script>

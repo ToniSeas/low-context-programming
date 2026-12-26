@@ -1,0 +1,16 @@
+---
+import Page from "../../../layout/Page.astro";
+import PostArticle from "../../../news/PostArticle.astro";
+import { postPaths, type Post } from "../../../news/posts";
+
+export const getStaticPaths = postPaths;
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+---
+
+<Page title={post.title}>
+  <PostArticle post={post} />
+</Page>

@@ -1,0 +1,10 @@
+---
+import { languageOf } from "../language/language";
+import Page from "../layout/Page.astro";
+import NotFound from "../not-found/NotFound.astro";
+import { notFoundTexts } from "../not-found/texts";
+---
+
+<Page title={notFoundTexts[languageOf(Astro.url)].title}>
+  <NotFound />
+</Page>
