@@ -9,14 +9,17 @@ from itertools import combinations, product
 from pathlib import Path
 from statistics import mean
 
-# In the order in which they decide. For all of them, less is better.
+# In the order in which they decide: what is measured, and how it is written. For all of them, less is better.
 MEASURES = {
-    "checks that fail": lambda run: len(run["sessions"][-1]["failed"]),
-    "breaks that its own tests miss": lambda run: 1 - run["breaks"]["noticed"] / (run["breaks"]["real"] or 1),
-    "lines to read for the last change": lambda run: run["lines to read for the last change"],
-    "code in functions with over 10 branches": lambda run: run["complex code"],
-    "cost in dollars": lambda run: sum(session["cost"] for session in run["sessions"]),
-    "characters the AI looked at": lambda run: sum(session["characters"] for session in run["sessions"]),
+    "Checks that fail": (lambda run: len(run["sessions"][-1]["failed"]), "{:.1f}"),
+    "Breaks that its own tests miss": (
+        lambda run: 1 - run["breaks"]["noticed"] / (run["breaks"]["real"] or 1),
+        "{:.0%}",
+    ),
+    "Lines to read for the last change": (lambda run: run["lines to read for the last change"], "{:.0f}"),
+    "Code in functions with over 10 branches": (lambda run: run["complex code"], "{:.0%}"),
+    "Cost of the AI": (lambda run: sum(session["cost"] for session in run["sessions"]), "${:.2f}"),
+    "Characters that the AI looked at": (lambda run: sum(s["characters"] for s in run["sessions"]), "{:,.0f}"),
 }
 ONE_CHECK = 1
 SHARE = 0.2
@@ -27,21 +30,31 @@ Values = list[tuple[list[float], list[float]]]  # for each example, the runs bef
 
 def main() -> None:
     before, after, *files = sys.argv[1:]
-    examples = [json.loads(Path(file).read_text(encoding="utf-8")) for file in files]
+    lines, result = compare(before, after, [Path(file) for file in files])
+    print(f"{lines}\n\n{result}")
+
+
+def compare(before: str, after: str, files: list[Path]) -> tuple[str, str]:
+    """A table with the average of the runs in Markdown, and what it means for the page."""
+    examples = {
+        file.parent.name if file.stem == "results" else file.stem: json.loads(file.read_text(encoding="utf-8"))
+        for file in files
+    }
+    groups = [f"{example}, {group}" for example in examples for group in (before, after)]
+    rows = [["Average", *groups, f"Result of {after}"], ["---"] * (len(groups) + 2)]
     found = {}
-    for name, measure in MEASURES.items():
-        values = [([measure(run) for run in e[before]], [measure(run) for run in e[after]]) for e in examples]
+    for name, (measure, form) in MEASURES.items():
+        values = [([measure(run) for run in e[before]], [measure(run) for run in e[after]]) for e in examples.values()]
         found[name] = judge(name, values)
-        print(f"{name}: {found[name]} (chance {chance(values):.2f})")
-        for file, (a, b) in zip(files, values, strict=True):
-            print(f"  {Path(file).stem:10} {before} {show(a)}   {after} {show(b)}")
-    print(f"\n{verdict(found)}")
+        averages = [form.format(mean(runs)) for pair in values for runs in pair]
+        rows.append([name, *averages, f"{found[name]} (chance {chance(values):.2f})"])
+    return "\n".join(f"| {' | '.join(row)} |" for row in rows), verdict(found)
 
 
 def judge(name: str, values: Values) -> str:
     """Worse needs only a difference that counts. Better must also be unlikely to come from chance."""
     before, after = mean(mean(a) for a, _ in values), mean(mean(b) for _, b in values)
-    limit = ONE_CHECK if name == "checks that fail" else SHARE * before
+    limit = ONE_CHECK if name == "Checks that fail" else SHARE * before
     if after > before and after - before >= limit:
         return "worse"
     if after < before and before - after >= limit and chance(values) <= CHANCE:
@@ -68,10 +81,6 @@ def difference(runs: list[float], pick: set[int]) -> float:
     return mean(run for n, run in enumerate(runs) if n in pick) - mean(
         run for n, run in enumerate(runs) if n not in pick
     )
-
-
-def show(values: list[float]) -> str:
-    return " ".join(f"{value:.4g}" for value in values)
 
 
 if __name__ == "__main__":

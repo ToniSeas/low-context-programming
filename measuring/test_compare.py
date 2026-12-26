@@ -1,7 +1,7 @@
 from compare import chance, judge, verdict
 
-LINES = "lines to read for the last change"
-CHECKS = "checks that fail"
+LINES = "Lines to read for the last change"
+CHECKS = "Checks that fail"
 
 
 def test_groups_that_never_overlap_differ_rarely_by_chance():

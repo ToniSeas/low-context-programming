@@ -1,6 +1,6 @@
 # Contributing
 
-Questions and ideas go in [issues](https://github.com/ToniSeas/low-context-programming/issues). Pull requests are welcome. This repository follows [LCP](LCP.md) itself, and `uvx --from pytest --with lizard pytest` runs every test.
+Questions and ideas go in [issues](https://github.com/ToniSeas/low-context-programming/issues). Pull requests are welcome. This repository follows [LCP](LCP.md) itself, and `uvx --with lizard pytest` runs every test. It needs [uv](https://docs.astral.sh/uv/) and Docker.
 
 ## Changing the page
 
@@ -30,9 +30,21 @@ An improvement to `LCP.md` has to be shown, not felt. The page has fooled us bef
    | 6 | Characters that the AI looked at | 20 % |
 
    Worse counts at once. Better counts only if shuffling the runs gives such a difference in at most one case of ten. When nothing differs, the change stays only if it makes the page shorter or corrects a mistake.
-5. **Publish what came out.** With a new page, the examples are made again: run 0 of each group goes in `examples/<example>/with` or `without`, and all numbers in its `results.json`. Run 0, also when it is the ugly one. A test fails while the examples come from another page than `LCP.md`.
+5. **Publish what came out.** With a new page, the examples are made again: run 0 of each group goes in `examples/<example>/with` or `without`, and all numbers in its `results.json`. Run 0, also when it is the ugly one. Tests fail while the examples come from another page than `LCP.md`, or the table in the README has other numbers.
 
-The limits are fixed here so that nobody chooses them after seeing the numbers. To change one, change it in a pull request of its own.
+The limits are fixed here so that nobody chooses them after seeing the numbers. To change one, change it in a pull request of its own. A check that turns out to be wrong is corrected, and then all programs of both groups are checked again, whichever group it helps.
+
+## Publishing a version
+
+A version is a tag such as `v1.2.0`, numbered as [Semantic Versioning](https://semver.org) says. For a page of rules that means:
+
+| Number | Changes when |
+|---|---|
+| First | code that followed the page may not follow it any more |
+| Second | the page asks for something new, and older code still follows it |
+| Third | only the wording changes |
+
+Write the new number in `apm.yml` and in the commands of the README, and copy the page to `AGENTS.md` and `.apm/instructions/`. The tests name what you forgot. Then push the tag, and write in its release what changed and what a project has to do.
 
 ## Adding an example
 
