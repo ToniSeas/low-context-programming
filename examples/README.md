@@ -34,7 +34,7 @@ What you can repeat, and what you can't:
 | Part | Repeatable |
 |---|---|
 | The checks and the programs' own tests | Yes, with only Docker. The images of the containers are fixed to one exact version |
-| The measures | Yes, from the finished programs, with the tools in [measuring/](../CONTRIBUTING.md#changing-the-page) |
+| The measures | Yes, from the finished programs, with the tools in [measuring/](../measuring/README.md) |
 | Making the programs | The same way, but not the same programs: an AI never writes one twice. It needs an AI that costs money, and it runs outside the container, because it needs your login and the network. The commands that it gives run inside, without network |
 
 `results.json` says for each session which version of the agent and which model made it.

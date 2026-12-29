@@ -1,4 +1,4 @@
-"""Containers without network, for everything that an AI wrote."""
+"""Runs what an AI wrote, in containers without network."""
 
 import os
 import subprocess
@@ -18,19 +18,19 @@ def docker(*arguments: str) -> subprocess.CompletedProcess:
     return result
 
 
-def build(example: Path) -> str:
-    image = f"lcp-{example.name}"
-    result = docker("build", "-q", "-t", image, str(example))
+def build(folder: Path) -> str:
+    """Build the image of a folder with a Dockerfile, and give its name."""
+    image = f"lcp-{folder.name}"
+    result = docker("build", "-q", "-t", image, str(folder))
     if result.returncode:
         raise RuntimeError(result.stderr)
     return image
 
 
-def run(image: str, program: Path, *check: str) -> subprocess.CompletedProcess:
-    """Run check.sh of an example on a copy of a program: `check <number of requests>` or `test`."""
-    verb, *rest = check
-    script = f"cp -r /program /tmp/program && sh /example/check.sh {verb} /tmp/program {' '.join(rest)}"
+def run(image: str, program: Path, script: str) -> subprocess.CompletedProcess:
+    """Run a script in a new container, on a copy of the program in /tmp/program."""
     mount = f"{program}:/program:ro"
+    script = f"cp -r /program /tmp/program && {script}"
     return docker("run", "--rm", *LIMITS, "-v", mount, image, "timeout", "600", "sh", "-c", script)
 
 

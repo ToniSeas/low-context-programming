@@ -12,12 +12,12 @@ An improvement to `LCP.md` has to be shown, not felt. It is easy to be fooled: a
 
    ```bash
    cd measuring
-   uv run python make.py expenses ~/lcp-runs before=../LCP.md after=../my-page.md
-   uv run python make.py website ~/lcp-runs before=../LCP.md after=../my-page.md
-   uv run python compare.py before after ~/lcp-runs/expenses.json ~/lcp-runs/website.json
+   uv run python -m make expenses ~/lcp-runs before=../LCP.md after=../my-page.md
+   uv run python -m make website ~/lcp-runs before=../LCP.md after=../my-page.md
+   uv run python -m compare before after ~/lcp-runs/expenses.json ~/lcp-runs/website.json
    ```
 
-   It needs Docker, [uv](https://docs.astral.sh/uv/) and Claude Code. If you have no AI to spend, send the first two steps, and I'll measure it.
+   [measuring/](measuring/README.md) says what that needs. If you have no AI to spend, send the first two steps, and I'll measure it.
 4. **The comparison decides.** It looks at the measures in this order, and the first one that differs settles it:
 
    | Order | Measure | Differs from |

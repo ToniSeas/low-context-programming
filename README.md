@@ -132,7 +132,7 @@ Don't write again what LCP already says. Two texts about the same thing drift ap
 | [AGENTS.md](AGENTS.md) | The rules of this repository, beside the page. It is also an example of how to use it |
 | [SOURCES.md](SOURCES.md) | Who defined each rule, and what speaks against it |
 | [examples/](examples/README.md) | The programs made with and without LCP, their hidden checks and their results |
-| [measuring/](CONTRIBUTING.md#changing-the-page) | Makes the programs of the examples, measures them and compares two pages |
+| [measuring/](measuring/README.md) | Makes the programs of the examples, measures them and compares two pages |
 
 To change a rule, publish a version or add an example, see [CONTRIBUTING.md](CONTRIBUTING.md).
 

@@ -1,10 +1,6 @@
-"""Says whether the programs of one group are better than those of another. CONTRIBUTING.md explains the limits.
-
-python compare.py <group before> <group after> <results of an example>...
-"""
+"""Says whether the programs of one group are better than those of another. CONTRIBUTING.md explains the limits."""
 
 import json
-import sys
 from itertools import combinations, product
 from pathlib import Path
 from statistics import mean
@@ -30,12 +26,6 @@ SHARE = 0.2
 CHANCE = 0.1
 
 Values = list[tuple[list[float], list[float]]]  # for each example, the runs before and after
-
-
-def main() -> None:
-    before, after, *files = sys.argv[1:]
-    lines, result = compare(before, after, [Path(file).expanduser() for file in files])
-    print(f"{lines}\n\n{result}")
 
 
 def compare(before: str, after: str, files: list[Path]) -> tuple[str, str]:
@@ -83,7 +73,3 @@ def difference(runs: list[float], pick: set[int]) -> float:
     return mean(run for n, run in enumerate(runs) if n in pick) - mean(
         run for n, run in enumerate(runs) if n not in pick
     )
-
-
-if __name__ == "__main__":
-    main()

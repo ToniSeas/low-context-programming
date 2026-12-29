@@ -5,7 +5,7 @@ import pytest
 
 from container import Container, build, docker
 
-EXAMPLES = Path(__file__).parents[1] / "examples"
+EXAMPLES = Path(__file__).parents[2] / "examples"
 
 
 @pytest.mark.parametrize(("name", "command"), [("expenses", "go build -o expenses ."), ("website", "astro build")])

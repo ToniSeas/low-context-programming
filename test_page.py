@@ -39,7 +39,7 @@ def test_the_limits_of_a_comparison_are_those_of_the_tool():
     text = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
     rows = re.findall(r"^   \| \d \| (.+?) \| (.+?) \|$", text, re.M)
     limits = [f"{SHARE:.0%}".replace("%", " %")] * (len(MEASURES) - 1)
-    assert [name for name, _ in rows] == list(MEASURES), "CONTRIBUTING.md and compare.py have other measures"
+    assert [name for name, _ in rows] == list(MEASURES), "CONTRIBUTING.md and measuring/compare have other measures"
     assert [limit for _, limit in rows] == ["one more or one less, on average", *limits] and ONE_CHECK == 1
     assert "one case of ten" in text and CHANCE == 0.1
 
