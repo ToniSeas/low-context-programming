@@ -4,6 +4,9 @@ One page of rules for software that a person can still understand after an AI ha
 
 Your AI can hold a whole codebase in its context. You can hold [about four things](https://journals.sagepub.com/doi/abs/10.1177/0963721409359277) in yours. Low-context programming (LCP) is for the one with four.
 
+> [!NOTE]
+> This project is research. I'm trying to prove that what I call low-context programming makes sense, at least for someone like me, who wants a balance between what an AI makes and what a person makes. If you only want the final result, and an AI will keep maintaining it, LCP is probably not a good fit for you: it costs more, and [so far](#does-it-work) it hasn't made later changes cheaper for the AI.
+
 ## Why
 
 I like standards and good practices. So it hurts to open a project that was generated with AI. It often works, and it's a mess: the same rule in three places, folders that say nothing, tests for things that can't happen, and an evening of reading before a small change. The AI doesn't mind. It reads everything again tomorrow, without getting tired and without remembering today. The person who maintains the project does mind.
@@ -26,8 +29,6 @@ Nothing in it is new, on purpose. LCP takes practices that were proven long befo
 [SOURCES.md](SOURCES.md) has the source of every rule, and also what speaks against LCP.
 
 ## Does it work?
-
-LCP is for you if a person has to maintain the program, and that matters more to you than what the AI costs. It isn't the cheap way.
 
 The same AI got the same requests, with LCP and without it, three times each. There are two small programs, a command-line program in Go and a website in Astro, and four requests for each. The later ones change what the earlier ones asked for. You can [read them side by side and run them](examples/README.md).
 
