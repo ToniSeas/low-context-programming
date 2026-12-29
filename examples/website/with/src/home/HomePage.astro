@@ -1,0 +1,19 @@
+---
+import { languageOf } from '../languages/languages';
+import Page from '../layout/Page.astro';
+import LatestNews from '../news/LatestNews.astro';
+import OpeningHours from '../opening-hours/OpeningHours.astro';
+import Discount from '../products/Discount.astro';
+
+const text = {
+  en: { title: 'Home', heading: 'Bread and cake from Corn & Rye' },
+  es: { title: 'Inicio', heading: 'Pan y pasteles de Corn & Rye' },
+}[languageOf(Astro.url)];
+---
+
+<Page title={text.title}>
+  <h1>{text.heading}</h1>
+  <Discount />
+  <OpeningHours />
+  <LatestNews />
+</Page>

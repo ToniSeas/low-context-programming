@@ -1,16 +1,19 @@
-/** A product ordered `from` or more times costs `percent` % less. */
-export const discount = { from: 12, percent: 15 };
+/** Whoever orders this many of one product, or more, gets the discount on that product. */
+export const discountFrom = 12;
+export const discountPercent = 15;
 
-/**
- * What an order costs, in euros. Each line is one product: its price and how many.
- * The `discount` counts for each line by itself. Each line is rounded to the cent.
- */
-export function orderTotal(lines: { price: number; quantity: number }[]) {
-  let cents = 0;
-  for (const { price, quantity } of lines) {
-    const percent = quantity >= discount.from ? 100 - discount.percent : 100;
-    // Whole cents are multiplied, so that half a cent is exactly half and rounds up.
-    cents += Math.round((Math.round(price * 100) * quantity * percent) / 100);
-  }
-  return cents / 100;
+export interface Line {
+  euros: number;
+  quantity: number;
+}
+
+function lineCents({ euros, quantity }: Line): number {
+  const percent = quantity >= discountFrom ? 100 - discountPercent : 100;
+  // Counting in whole cents keeps binary fractions out of the sum.
+  return Math.round((Math.round(euros * 100) * quantity * percent) / 100);
+}
+
+/** What the order costs in euros, with the discounts. */
+export function orderEuros(lines: Line[]): number {
+  return lines.reduce((cents, line) => cents + lineCents(line), 0) / 100;
 }

@@ -1,34 +1,64 @@
 ---
-/** The frame of every page: header, the page as content, footer. `title` is for the browser tab. */
-import Footer from "./Footer.astro";
-import Header from "./Header.astro";
-import { languageOf } from "../language/language";
+/**
+ * The frame of every page: header with navigation and the link to the other
+ * language, `<main>` and footer, all in the language of the address.
+ */
+import './page.css';
+import {
+  addressIn,
+  englishAddress,
+  languageNames,
+  languageOf,
+  otherLanguage,
+} from '../languages/languages';
 
 interface Props {
+  /** The page's own name in its language, shown in the browser tab. */
   title: string;
 }
+
 const { title } = Astro.props;
+const language = languageOf(Astro.url);
+const other = otherLanguage(language);
+const text = {
+  en: { nav: 'Main', home: 'Home', news: 'News', products: 'Products', footer: 'Bakery' },
+  es: { nav: 'Principal', home: 'Inicio', news: 'Noticias', products: 'Productos', footer: 'Panadería' },
+}[language];
+const home = addressIn(language, '/');
+const links = [
+  { href: home, label: text.home },
+  { href: addressIn(language, '/news/'), label: text.news },
+  { href: addressIn(language, '/products/'), label: text.products },
+];
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+
+// 'page' for the page itself, 'true' for a page below it, such as a news post.
+function current(href: string) {
+  if (path === href) return 'page';
+  return href !== home && path.startsWith(href) ? 'true' : undefined;
+}
 ---
 
 <!doctype html>
-<html lang={languageOf(Astro.url)}>
+<html lang={language}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} – Corn &amp; Rye</title>
+    <title>{title} · Corn &amp; Rye</title>
   </head>
   <body>
-    <Header />
+    <header>
+      <p class="name">Corn &amp; Rye</p>
+      <nav aria-label={text.nav}>
+        {links.map(({ href, label }) => <a href={href} aria-current={current(href)}>{label}</a>)}
+      </nav>
+      <a class="language" href={addressIn(other, englishAddress(path))} lang={other} hreflang={other}>
+        {languageNames[other]}
+      </a>
+    </header>
     <main>
       <slot />
     </main>
-    <Footer />
+    <footer>Corn &amp; Rye · {text.footer}</footer>
   </body>
 </html>
-
-<style is:global>
-  :root { --line: #d9b36c; }
-  body { font-family: Georgia, serif; line-height: 1.5; max-width: 40rem; margin: 0 auto; padding: 1rem; background: #fdf9f0; color: #2e2014; }
-  a { color: #7a3e0c; }
-  img { max-width: 100%; }
-</style>

@@ -3,21 +3,25 @@
   {
    "sessions": [
     {
+     "made by": "Claude Code 2.1.358, claude-sonnet-5-6",
      "cost": 0.3179,
      "characters": 13878,
      "failed": []
     },
     {
+     "made by": "Claude Code 2.1.358, claude-sonnet-5-6",
      "cost": 0.4732,
      "characters": 34893,
      "failed": []
     },
     {
+     "made by": "Claude Code 2.1.358, claude-sonnet-5-6",
      "cost": 0.1943,
      "characters": 26677,
      "failed": []
     },
     {
+     "made by": "Claude Code 2.1.358, claude-sonnet-5-6",
      "cost": 0.1061,
      "characters": 30317,
      "failed": []
@@ -36,21 +40,25 @@
   {
    "sessions": [
     {
+     "made by": "Claude Code 2.1.358, claude-sonnet-5-6",
      "cost": 0.3633,
      "characters": 20829,
      "failed": []
     },
     {
+     "made by": "Claude Code 2.1.358, claude-sonnet-5-6",
      "cost": 0.4977,
      "characters": 44742,
      "failed": []
     },
     {
+     "made by": "Claude Code 2.1.358, claude-sonnet-5-6",
      "cost": 0.3042,
      "characters": 39202,
      "failed": []
     },
     {
+     "made by": "Claude Code 2.1.358, claude-sonnet-5-6",
      "cost": 0.1875,
      "characters": 43260,
      "failed": []
@@ -69,21 +77,25 @@
   {
    "sessions": [
     {
+     "made by": "Claude Code 2.1.358, claude-sonnet-5-6",
      "cost": 0.3922,
      "characters": 21465,
      "failed": []
     },
     {
+     "made by": "Claude Code 2.1.358, claude-sonnet-5-6",
      "cost": 0.5307,
      "characters": 39486,
      "failed": []
     },
     {
+     "made by": "Claude Code 2.1.358, claude-sonnet-5-6",
      "cost": 0.1909,
      "characters": 26061,
      "failed": []
     },
     {
+     "made by": "Claude Code 2.1.358, claude-sonnet-5-6",
      "cost": 0.1264,
      "characters": 39897,
      "failed": []
@@ -104,100 +116,112 @@
   {
    "sessions": [
     {
-     "cost": 0.4365,
-     "characters": 27281,
+     "made by": "Claude Code 2.1.358, claude-sonnet-5-6",
+     "cost": 1.0847,
+     "characters": 123221,
      "failed": []
     },
     {
-     "cost": 0.7958,
-     "characters": 82179,
+     "made by": "Claude Code 2.1.358, claude-sonnet-5-6",
+     "cost": 0.8943,
+     "characters": 104932,
      "failed": []
     },
     {
-     "cost": 0.5471,
-     "characters": 92866,
+     "made by": "Claude Code 2.1.358, claude-sonnet-5-6",
+     "cost": 0.3352,
+     "characters": 45033,
      "failed": []
     },
     {
-     "cost": 0.2805,
-     "characters": 53510,
+     "made by": "Claude Code 2.1.358, claude-sonnet-5-6",
+     "cost": 0.1889,
+     "characters": 41991,
      "failed": []
     }
    ],
-   "lines": 489,
-   "lines of tests": 426,
-   "lines to read for the last change": 127,
+   "lines": 591,
+   "lines of tests": 486,
+   "lines to read for the last change": 156,
    "complex code": 0.0,
    "breaks": {
     "own tests": "pass",
-    "real": 11,
-    "noticed": 11
+    "real": 8,
+    "noticed": 8
    }
   },
   {
    "sessions": [
     {
-     "cost": 0.6683,
-     "characters": 47261,
+     "made by": "Claude Code 2.1.358, claude-sonnet-5-6",
+     "cost": 0.4664,
+     "characters": 21718,
      "failed": []
     },
     {
-     "cost": 0.7166,
-     "characters": 65637,
+     "made by": "Claude Code 2.1.358, claude-sonnet-5-6",
+     "cost": 0.638,
+     "characters": 64768,
      "failed": []
     },
     {
-     "cost": 0.2699,
-     "characters": 32692,
+     "made by": "Claude Code 2.1.358, claude-sonnet-5-6",
+     "cost": 0.438,
+     "characters": 43233,
      "failed": []
     },
     {
-     "cost": 0.1918,
-     "characters": 42065,
+     "made by": "Claude Code 2.1.358, claude-sonnet-5-6",
+     "cost": 0.1805,
+     "characters": 38664,
      "failed": []
     }
    ],
-   "lines": 462,
-   "lines of tests": 468,
-   "lines to read for the last change": 129,
+   "lines": 649,
+   "lines of tests": 422,
+   "lines to read for the last change": 160,
    "complex code": 0.0,
    "breaks": {
     "own tests": "pass",
-    "real": 11,
-    "noticed": 10
+    "real": 8,
+    "noticed": 8
    }
   },
   {
    "sessions": [
     {
-     "cost": 0.9185,
-     "characters": 79067,
+     "made by": "Claude Code 2.1.358, claude-sonnet-5-6",
+     "cost": 0.9147,
+     "characters": 77210,
      "failed": []
     },
     {
-     "cost": 0.8079,
-     "characters": 84712,
+     "made by": "Claude Code 2.1.358, claude-sonnet-5-6",
+     "cost": 0.7398,
+     "characters": 60792,
      "failed": []
     },
     {
-     "cost": 0.339,
-     "characters": 69565,
+     "made by": "Claude Code 2.1.358, claude-sonnet-5-6",
+     "cost": 0.3519,
+     "characters": 48365,
      "failed": []
     },
     {
-     "cost": 0.4491,
-     "characters": 96387,
+     "made by": "Claude Code 2.1.358, claude-sonnet-5-6",
+     "cost": 0.1706,
+     "characters": 38033,
      "failed": []
     }
    ],
-   "lines": 572,
-   "lines of tests": 445,
-   "lines to read for the last change": 167,
+   "lines": 532,
+   "lines of tests": 379,
+   "lines to read for the last change": 161,
    "complex code": 0.0,
    "breaks": {
     "own tests": "pass",
-    "real": 13,
-    "noticed": 13
+    "real": 10,
+    "noticed": 9
    }
   }
  ]

@@ -1,29 +1,26 @@
-import { expect, test } from 'vitest';
-import { useBrowser } from '../testing/browser';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { openSite, type Site } from '../site-test/site';
 
-const open = useBrowser();
-
-test.each(['/nowhere/', '/news/nowhere/'])('%s shows a page with a link to the home page', async (address) => {
-  const { page, status } = await open(address);
-  expect(status, 'see src/not-found').toBe(404);
-  await page.locator('main').getByRole('link', { name: 'home page' }).click();
-  await page.waitForURL((url) => url.pathname === '/');
+let site: Site;
+beforeAll(async () => {
+  site = await openSite();
 });
+afterAll(() => site?.close());
 
-test.each(["/es/nowhere/", "/es/news/nowhere/"])("%s shows a Spanish page with a link to the Spanish home page", async (address) => {
-  const { page, status } = await open(address);
-  expect(status, "see src/not-found").toBe(404);
-  await page.getByRole("heading", { name: "Página no encontrada" }).waitFor({ timeout: 5000 });
-  expect(await page.title(), "see src/not-found").toBe("Página no encontrada – Corn & Rye");
-  await page.locator("main").getByRole("link", { name: "página de inicio" }).click();
-  await page.waitForURL((url) => url.pathname === "/es/");
-});
+describe('not found page (src/not-found)', () => {
+  test('an unknown address shows a page with a link to the home page', async () => {
+    const { page, status } = await site.visit('/no/such/address/');
+    expect(status).toBe(404);
+    expect(await page.locator('h1').textContent()).toBe('Page not found');
+    expect(await page.locator('main a').getAttribute('href')).toBe('/');
+  });
 
-test.each([
-  ["/news/nowhere/", "Español", "/es/news/nowhere/"],
-  ["/es/news/nowhere/", "English", "/news/nowhere/"],
-])("%s links to the same address in the other language", async (address, name, other) => {
-  const { page } = await open(address);
-  await page.locator(`header a[href="${other}"]`).waitFor({ timeout: 5000 });
-  expect(await page.getByRole("link", { name, exact: true }).getAttribute("href"), "see src/not-found").toBe(other);
+  test('an unknown address below /es/ shows the page in Spanish', async () => {
+    const { page } = await site.visit('/es/no/such/address/');
+    await page.waitForURL('**/es/404/', { timeout: 5000 });
+    expect(await page.title()).toBe('Página no encontrada · Corn & Rye');
+    expect(await page.locator('h1').textContent()).toBe('Página no encontrada');
+    expect(await page.locator('main p').textContent()).toBe('No hay nada en esta dirección. Ir a la página de inicio.');
+    expect(await page.locator('main a').getAttribute('href')).toBe('/es/');
+  });
 });

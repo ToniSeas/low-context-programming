@@ -1,0 +1,121 @@
+---
+import { languageOf } from '../languages/languages';
+import Page from '../layout/Page.astro';
+import Discount from './Discount.astro';
+import { formatPrice } from './price';
+
+const products = [
+  {
+    euros: 5.2,
+    en: { name: 'Rye loaf', description: 'A dense, dark sourdough loaf with a firm crust that stays fresh for days.' },
+    es: {
+      name: 'Pan de centeno',
+      description: 'Una hogaza de masa madre, densa y oscura, con una corteza firme que se mantiene fresca durante días.',
+    },
+  },
+  {
+    euros: 3.5,
+    en: { name: 'Corn bread', description: 'Golden and soft, with a gentle sweetness from the cornmeal.' },
+    es: { name: 'Pan de maíz', description: 'Dorado y tierno, con un suave dulzor que le da la harina de maíz.' },
+  },
+  {
+    euros: 0.6,
+    en: { name: 'Roll', description: 'A small white roll, crisp outside and light inside.' },
+    es: { name: 'Panecillo', description: 'Un panecillo blanco, crujiente por fuera y ligero por dentro.' },
+  },
+  {
+    euros: 18,
+    en: { name: 'Cheesecake', description: 'A whole baked cheesecake, creamy, on a buttery shortcrust base.' },
+    es: {
+      name: 'Tarta de queso',
+      description: 'Una tarta de queso entera, horneada y cremosa, sobre una base de masa quebrada con mantequilla.',
+    },
+  },
+];
+
+const language = languageOf(Astro.url);
+const text = {
+  en: {
+    title: 'Products',
+    invalid: 'Enter whole numbers, 0 or more.',
+  },
+  es: {
+    title: 'Productos',
+    invalid: 'Escribe números enteros, 0 o más.',
+  },
+}[language];
+---
+
+<Page title={text.title}>
+  <h1>{text.title}</h1>
+  <Discount />
+  <ul>
+    {
+      products.map((product, index) => (
+        <li>
+          <h2><label for={`quantity-${index}`}>{product[language].name}</label></h2>
+          <span class="price">{formatPrice(product.euros, language)}</span>
+          <input id={`quantity-${index}`} type="number" min="0" step="1" placeholder="0" data-euros={product.euros} />
+          <p class="description">{product[language].description}</p>
+        </li>
+      ))
+    }
+  </ul>
+  <p role="status" data-invalid={text.invalid}></p>
+</Page>
+
+<script>
+  import { languageOf } from '../languages/languages';
+  import { orderEuros } from './order';
+  import { formatPrice } from './price';
+
+  const language = languageOf(new URL(location.href));
+  const fields = [...document.querySelectorAll<HTMLInputElement>('input[data-euros]')];
+  const status = document.querySelector<HTMLElement>('[role="status"]')!;
+
+  function showTotal() {
+    if (!fields.every((field) => field.validity.valid)) {
+      status.textContent = status.dataset.invalid!;
+      return;
+    }
+    const lines = fields.map((field) => ({ euros: Number(field.dataset.euros), quantity: Number(field.value) }));
+    status.textContent = `Total: ${formatPrice(orderEuros(lines), language)}`;
+  }
+
+  for (const field of fields) field.addEventListener('input', showTotal);
+  // Not only on input: going back to the page, the browser fills the fields in again.
+  addEventListener('pageshow', showTotal);
+</script>
+
+<style>
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    column-gap: 1rem;
+    align-items: baseline;
+    border-bottom: 1px solid var(--line);
+  }
+  h2 {
+    margin-bottom: 0;
+    font-size: 1.25rem;
+  }
+  .price {
+    font-weight: bold;
+  }
+  input {
+    width: 4rem;
+    font: inherit;
+  }
+  .description {
+    grid-column: 1 / -1;
+  }
+  [role='status'] {
+    text-align: right;
+    font-size: 1.25rem;
+    font-weight: bold;
+  }
+</style>

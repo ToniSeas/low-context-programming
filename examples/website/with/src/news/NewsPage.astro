@@ -1,0 +1,14 @@
+---
+import { languageOf } from '../languages/languages';
+import Page from '../layout/Page.astro';
+import PostLinks from './PostLinks.astro';
+import { publishedPosts } from './posts';
+
+const language = languageOf(Astro.url);
+const title = { en: 'News', es: 'Noticias' }[language];
+---
+
+<Page title={title}>
+  <h1>{title}</h1>
+  <PostLinks posts={await publishedPosts(language)} />
+</Page>

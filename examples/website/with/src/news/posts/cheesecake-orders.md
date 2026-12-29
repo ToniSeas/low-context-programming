@@ -1,6 +1,7 @@
 ---
-title: A cheesecake for your table
-date: 2026-11-20
+title: "Order your cheesecake"
+date: 2026-11-27
 ---
 
-Planning a celebration? Ask us at the counter about a whole cheesecake.
+Would you like a whole cheesecake for the weekend? Tell us at the counter two
+days ahead and we will have it ready for you.

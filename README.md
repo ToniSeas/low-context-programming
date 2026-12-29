@@ -27,121 +27,108 @@ Nothing in it is new, on purpose. LCP takes practices that were proven long befo
 
 ## Does it work?
 
+LCP is for you if a person has to maintain the program, and that matters more to you than what the AI costs. It isn't the cheap way.
+
 The same AI got the same requests, with LCP and without it, three times each. There are two small programs, a command-line program in Go and a website in Astro, and four requests for each. The later ones change what the earlier ones asked for. You can [read them side by side and run them](examples/README.md).
 
 | Average | expenses, without | expenses, with | website, without | website, with | Result |
 | --- | --- | --- | --- | --- | --- |
 | Checks that fail | 0.0 | 0.0 | 0.0 | 0.0 | no difference (chance 1.00) |
-| Breaks that its own tests miss | 2% | 2% | 21% | 3% | no difference (chance 0.16) |
-| Lines to read for the last change, without tests | 430 | 215 | 155 | 141 | better (chance 0.03) |
-| Code in functions with over 10 branches | 23% | 3% | 0% | 0% | better (chance 0.10) |
-| Cost of the AI | $0.76 | $2.05 | $1.23 | $2.14 | worse (chance 0.01) |
-| Characters that the AI looked at | 97,595 | 276,775 | 126,902 | 257,741 | worse (chance 0.01) |
-| Lines of code, without tests | 430 | 623 | 404 | 508 | worse (chance 0.01) |
+| Breaks that its own tests miss | 2% | 0% | 21% | 3% | better (chance 0.10) |
+| Lines to read for the last change, without tests | 430 | 187 | 155 | 159 | better (chance 0.06) |
+| Code in functions with over 10 branches | 23% | 4% | 0% | 0% | better (chance 0.10) |
+| Cost of the AI | $0.76 | $1.60 | $1.23 | $2.13 | worse (chance 0.01) |
+| Characters that the AI looked at | 97,595 | 210,526 | 126,902 | 235,987 | worse (chance 0.01) |
+| Lines of code, without tests | 430 | 553 | 404 | 591 | worse (chance 0.01) |
 
 Less is better in every row, and the result is that of LCP. The chance says how often such a difference appears when the programs are shuffled between the two groups.
 
 **What you get**
 
-- Less code to read, when the program gives the AI a reason to make a heap. In Go, the version without LCP is one file with everything, and you open all of it for every change. With LCP you open half as much code.
-- Functions that fit in your head. In Go, 3 % of the code is in very complex functions, and without LCP 23 %.
-- Fewer places to forget. In the published website with LCP, the new discount is one line of code. Without LCP it is in three places. It isn't perfect: the opening hours are in two places in both.
+- Less code to read, when the program gives the AI a reason to make a heap. In Go, the version without LCP is one file with everything, and you open all of it for every change. With LCP you open less than half as much code, and a quarter less if you also read the tests.
+- Functions that fit in your head. In Go, 4 % of the code is in very complex functions, and without LCP 23 %.
+- Tests that notice more. On the website, the tests missed a fifth of the mistakes that were put in on purpose, and with LCP 3 %. In Go, both noticed almost everything.
+- Fewer places to forget. In the published website with LCP, the new discount is one line of code. Without LCP it is in three places. It isn't perfect: both write the opening hours twice, once for each language.
 - A first page that says where to go for each usual change, and lists what was assumed and what was left out.
 
 **What you pay**
 
-- 1.7 to 2.7 times the money, and about three to four times the wait. LCP makes the AI try its own work with a second pair of eyes, and that costs.
-- More code: 26 % more on the website and 45 % more in Go, in more files. A strict AI also covers more cases than you may want in a small tool.
-- Three to four times as many lines of tests. If you also read the tests that a change touches, there is hardly less to read than without LCP.
+- About twice the money: 2.1 times in Go and 1.7 times on the website. You also wait longer.
+- More code: 29 % more in Go and 46 % more on the website, in more files. A strict AI also covers more cases than you may want in a small tool.
+- Two to four times as many lines of tests.
 - Your attention before the code. The list of behaviours only helps if you read it.
 
 **What it didn't change**
 
 - Whether the program works. Without LCP, all programs passed the hidden checks too.
-- In Go, the tests noticed almost every mistake that was put in on purpose, with and without LCP. On the website, they missed a fifth without LCP and almost none with it, but with three tries each that may still be chance.
-- The website was already well divided without LCP, because Astro asks for small files. There was hardly less to read, and nothing complex in either version.
+- How much of the website you read for a change. It was already well divided without LCP, because Astro asks for small files, and nothing in it was complex.
+- The price of a later change. I hoped that LCP would cost more at the beginning and save money afterwards. The extra does get smaller, from 3.3 times for the first request to 1.6 for the fourth in Go, and from 2.3 to 1.3 on the website. But no later change was cheaper than without LCP. An AI doesn't mind the mess.
 
 So LCP isn't worth it for a script that you throw away next week. It is for what somebody still has to understand next year. That is also the part that isn't shown yet: these are small programs with four changes, one AI model and no people with a stopwatch. If you try it on something bigger, [tell me](https://github.com/ToniSeas/low-context-programming/issues), also when it went badly.
 
-## Install
+## Use it
 
-LCP is a page of text. Your AI only has to have it in its context, always, and making sure of that is up to you. There is no plugin for each coding agent, because most of them already load a file by themselves: [`AGENTS.md`](https://agents.md). The whole page goes in there, not a link to it: a link is something that an agent can decide not to open.
+LCP is one part of what your AI has to know: how software is divided, tested and changed. Your language, your commands and your taste aren't in it. So it stays in a file of its own that you never edit, and your own rules stay in yours. The page itself says who wins: what you ask for and the rules of your project come first, and where they say nothing, LCP applies.
 
-### Copy it
+### 1. Get the page
 
 In the main folder of your project:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ToniSeas/low-context-programming/v1.0.0/LCP.md >> AGENTS.md
+curl -fsSLo LCP.md https://raw.githubusercontent.com/ToniSeas/low-context-programming/v2.0.0/LCP.md
 ```
 
-In PowerShell on Windows, where `curl` is another command:
+In PowerShell on Windows:
 
 ```powershell
-irm https://raw.githubusercontent.com/ToniSeas/low-context-programming/v1.0.0/LCP.md | Add-Content AGENTS.md
+irm https://raw.githubusercontent.com/ToniSeas/low-context-programming/v2.0.0/LCP.md -OutFile LCP.md
 ```
 
-This is enough to try it, or for one project that seldom changes its rules.
+Commit it. To update, run the same command with the new version and read the diff. Nothing changes until you do that, and your own rules aren't touched.
 
-### Or install it as a version
+### 2. Have it loaded in every session
 
-Copying by hand gets risky when there is a new version. [APM](https://github.com/microsoft/apm), a package manager for the files of coding agents, replaces only LCP and leaves your own rules alone. Say in `AGENTS.md` where LCP goes:
+Your AI needs the page in its context from the start of each session, also after a long one was compacted, and in its subagents. How to do that is up to you: use what your coding agent recommends for instructions that always apply. Its documentation calls them rules, instructions or memory.
 
-```markdown
-<!-- apm:start -->
-<!-- apm:end -->
-```
-
-Name the version in `apm.yml`:
-
-```yaml
-name: my-project
-version: 1.0.0
-targets: [codex, opencode] # they write only AGENTS.md, which Claude Code reads too. With claude, it would get the page twice
-compilation:
-  agents_md:
-    mode: managed_section
-dependencies:
-  apm:
-    - ToniSeas/low-context-programming#v1.0.0
-```
-
-Then run `apm install` and `apm compile`, and commit the result. To update, change the version, run both again, and read in the diff what is new. Nothing changes until you do that. `apm audit --ci` fails when somebody edited the page in your project.
-
-### Which file your agent loads
-
-| Agent | One project | All your projects |
-|---|---|---|
-| Claude Code | `AGENTS.md`, from version 2.1.277. If the project has a `CLAUDE.md`, that one is loaded instead: add the line `@AGENTS.md` to it | `~/.claude/CLAUDE.md` |
-| Codex | `AGENTS.md` | `~/.codex/AGENTS.md` |
-| OpenCode | `AGENTS.md` | `~/.config/opencode/AGENTS.md` |
-| Another one | Look for "rules" or "instructions" in its documentation | |
-
-This was tried by hiding a word in the page and asking for it, with `AGENTS.md` in a project, in Claude Code 2.1.358, Codex 0.180.0 and OpenCode 2.6.7, the last two with a stand-in for the model that recorded what it was sent. In all three the page was there in a new session, in a resumed one, after the context was compacted, and in a subagent. The files for all projects were tried the same way with Codex and OpenCode, but not with Claude Code.
-
-### Checking that it's there
-
-Ask in a new session, and again after a long one was compacted:
+To check it, ask in a new session, and again after a long one was compacted:
 
 > Without opening any file: what does rule 13 of LCP say?
 
-## Usage
+### 3. Write your own rules beside it
 
-Ask for what you want, as always. What changes is what comes back:
+What LCP leaves open goes in your own file, and so do your exceptions. The rules have numbers, so an exception can name the one it changes:
 
-1. **Before the code**, the AI gives you a list of behaviours, each with an example and its result. This is the part to read slowly. Correct it, then confirm it.
+```markdown
+# Rules of this project
+
+- Python 3.14. `uv run pytest` runs every test, and `ruff format` decides the style.
+- LCP rule 4: the framework wants its pages in `src/pages/`. They only join modules.
+- LCP rule 6: don't wait for my confirmation when a change is under ten lines.
+```
+
+Don't write again what LCP already says. Two texts about the same thing drift apart, and an AI that reads both follows either one.
+
+### Other ways to use it
+
+| You have | Do this |
+|---|---|
+| A project that already exists | The same three steps. Nothing has to be converted: the AI lists the old code on the first page, new features go in modules, and you decide what else moves, one module at a time |
+| Your own set of rules, or a plugin | Make LCP its core: ship the page as it is, load it before your own rules at the start of each session, after the context is compacted and in each subagent, and say in your rules that they are more specific |
+| A technology with its own ways, such as a game engine | Write a second page that says what a module, an interface and a test are there. LCP doesn't change |
+| Only one rule that you like | Take it. The license doesn't ask for anything |
+
+### What you'll notice
+
+1. **Before the code**, the AI gives you a list of behaviours, each with an example and its result, and waits. This is the part to read slowly. Correct it, then confirm it.
 2. **The AI writes** a test for each behaviour, and then the code.
 3. **Afterwards**, you read the names of the tests to see what the program does. The first page of the project says where to go for the usual changes.
-
-In a project that already exists, nothing has to be converted. The AI lists the folders with old code, new features go in modules, and you decide what else moves, one module at a time.
-
-LCP doesn't depend on a language, a framework or an AI. Your own rules, such as the style of a language, go beside it.
 
 ## What is in this repository
 
 | Place | What it is for |
 |---|---|
-| [LCP.md](LCP.md) | The page. `AGENTS.md`, `.apm/` and `examples/*/with/` have copies of it, and a test compares them |
+| [LCP.md](LCP.md) | The page. `examples/*/with/` have the copy that they were made with, and a test compares them |
+| [AGENTS.md](AGENTS.md) | The rules of this repository, beside the page. It is also an example of how to use it |
 | [SOURCES.md](SOURCES.md) | Who defined each rule, and what speaks against it |
 | [examples/](examples/README.md) | The programs made with and without LCP, their hidden checks and their results |
 | [measuring/](CONTRIBUTING.md#changing-the-page) | Makes the programs of the examples, measures them and compares two pages |

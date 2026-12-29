@@ -6,7 +6,7 @@ Questions and ideas go in [issues](https://github.com/ToniSeas/low-context-progr
 
 An improvement to `LCP.md` has to be shown, not felt. It is easy to be fooled: a rule that told the AI what to read looked obvious, was measured, changed nothing, and went.
 
-1. **Find who defined it.** A rule is a known practice with a source in [SOURCES.md](SOURCES.md). LCP doesn't invent rules or numbers that somebody else has already worked out.
+1. **Find who defined it.** A rule is a known practice with a source in [SOURCES.md](SOURCES.md), and so is the way it is written for an AI. LCP doesn't invent rules or numbers that somebody else has already worked out.
 2. **Say what should change, before measuring.** Write in the pull request which measure should get better, and why.
 3. **Make the same programs with both pages.** Each example is made three times with the old page and three times with the new one, by new AI sessions:
 
@@ -45,7 +45,7 @@ A version is a tag such as `v1.2.0`, numbered as [Semantic Versioning](https://s
 | Second | the page asks for something new, and older code still follows it |
 | Third | only the wording changes |
 
-Write the new number in `apm.yml` and in the commands of the README, and copy the page to `AGENTS.md` and `.apm/instructions/`. The tests name what you forgot. Then push the tag, and write in its release what changed and what a project has to do.
+Write the new number in the title of `LCP.md` and in the commands of the README. The tests name what you forgot. Then push the tag, and write in its release what changed and what a project has to do.
 
 ## Adding an example
 

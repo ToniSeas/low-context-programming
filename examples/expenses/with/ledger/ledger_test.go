@@ -1,139 +1,152 @@
 package ledger_test
 
 import (
-	"math"
 	"reflect"
+	"slices"
 	"testing"
 
 	"expenses/ledger"
-	"expenses/money"
 )
 
-func expense(payer string, cents money.Cents, what string, shared ...string) ledger.Expense {
-	e := ledger.Expense{Payer: payer, Cents: cents, What: what}
-	for _, name := range shared {
-		e.For = append(e.For, ledger.Share{Name: name, Parts: 1})
+func expense(payer string, cents int64, people ...string) ledger.Expense {
+	return ledger.Expense{Payer: payer, Cents: cents, What: "Dinner", For: people}
+}
+
+func expectBalances(t *testing.T, want []ledger.Balance, expenses ...ledger.Expense) {
+	t.Helper()
+	if got := ledger.Balances(expenses); !reflect.DeepEqual(got, want) {
+		t.Errorf("ledger: balances: expected %v, found %v", want, got)
 	}
+}
+
+func TestSharesAnExpenseEqually(t *testing.T) {
+	expectBalances(t, []ledger.Balance{{"Ana", 2000}, {"Ben", -1000}, {"Cem", -1000}},
+		expense("Ana", 3000, "Ana", "Ben", "Cem"))
+}
+
+func TestGivesLeftoverCentsToTheFirstPersonsNamedWhenThePayerDoesNotShare(t *testing.T) {
+	expectBalances(t, []ledger.Balance{{"Ana", -333}, {"Ben", -333}, {"Cem", -334}, {"Dia", 1000}},
+		expense("Dia", 1000, "Cem", "Ben", "Ana"))
+	expectBalances(t, []ledger.Balance{{"Ana", -1}, {"Ben", -1}, {"Cem", 0}, {"Dia", 2}},
+		expense("Dia", 2, "Ana", "Ben", "Cem"))
+}
+
+func TestPayerNeedNotShare(t *testing.T) {
+	expectBalances(t, []ledger.Balance{{"Ana", 500}, {"Ben", -500}}, expense("Ana", 500, "Ben"))
+}
+
+func TestAddsUpSeveralExpensesAndKeepsZeroBalances(t *testing.T) {
+	expectBalances(t, []ledger.Balance{{"Ana", 0}, {"Ben", 0}},
+		expense("Ana", 500, "Ben"), expense("Ben", 500, "Ana"))
+}
+
+func TestOrdersPeopleAlphabeticallyIgnoringCase(t *testing.T) {
+	expectBalances(t, []ledger.Balance{{"ana", -1}, {"Ben", -1}, {"cem", -1}, {"Dia", 3}},
+		expense("Dia", 3, "cem", "Ben", "ana"))
+}
+
+func expectPayments(t *testing.T, want []ledger.Payment, expenses ...ledger.Expense) {
+	t.Helper()
+	if got := ledger.Settle(expenses); !slices.Equal(got, want) {
+		t.Errorf("ledger: Settle: expected %v, found %v", want, got)
+	}
+}
+
+func TestTheLargestDebtorPaysTheLargestCreditorAsMuchAsPossible(t *testing.T) {
+	// Ana gets 10.00 and Ben 8.00; Cem owes 7.00, Dia 6.00 and Eli 5.00.
+	expectPayments(t, []ledger.Payment{{"Cem", "Ana", 700}, {"Dia", "Ben", 600}, {"Eli", "Ana", 300}, {"Eli", "Ben", 200}},
+		expense("Ana", 700, "Cem"), expense("Ana", 300, "Eli"), expense("Ben", 600, "Dia"), expense("Ben", 200, "Eli"))
+}
+
+func TestSettlesEqualAmountsInAlphabeticalOrderIgnoringCase(t *testing.T) {
+	expectPayments(t, []ledger.Payment{{"cem", "ana", 500}, {"Dia", "Ben", 500}},
+		expense("Ben", 500, "Dia"), expense("ana", 500, "cem"))
+}
+
+func TestNeedsNoPaymentWhenNobodyOwes(t *testing.T) {
+	expectPayments(t, nil)
+	expectPayments(t, nil, expense("Ana", 500, "Ben"), expense("Ben", 500, "Ana"))
+}
+
+func TestAcceptsAGoodExpense(t *testing.T) {
+	if err := ledger.Check(expense("Ana", 3000, "Ben", "Mary Jane")); err != nil {
+		t.Errorf("ledger: Check: expected no error, found %v", err)
+	}
+}
+
+func TestRejectsABadExpense(t *testing.T) {
+	cases := map[string]ledger.Expense{
+		"no payer":            expense("", 100, "Ana"),
+		"nobody to share":     expense("Ana", 100),
+		"empty name":          expense("Ana", 100, ""),
+		"name twice":          expense("Ana", 100, "Ben", "Ben"),
+		"space around a name": expense("Ana", 100, "Ben "),
+		"line break in name":  expense("Ana\nBen", 100, "Ana"),
+		"not UTF-8":           expense("Ana", 100, "Jos\xe9"),
+		"no description":      {Payer: "Ana", Cents: 100, For: []string{"Ana"}},
+		"escape in what":      {Payer: "Ana", Cents: 100, What: "\x1b[2J", For: []string{"Ana"}},
+		"zero amount":         expense("Ana", 0, "Ana"),
+		"negative amount":     expense("Ana", -1, "Ana"),
+		"too large amount":    expense("Ana", 1_000_000_000_000, "Ana"),
+	}
+	for name, e := range cases {
+		if ledger.Check(e) == nil {
+			t.Errorf("ledger: Check with %s: expected an error, found none", name)
+		}
+	}
+}
+
+func withParts(e ledger.Expense, parts ...int64) ledger.Expense {
+	e.Parts = parts
 	return e
 }
 
-func byParts(cents money.Cents, shares ...ledger.Share) ledger.Expense {
-	return ledger.Expense{Payer: "Dan", Cents: cents, What: "a", For: shares}
+func TestSharesAnExpenseByParts(t *testing.T) {
+	expectBalances(t, []ledger.Balance{{"Ana", 6000}, {"Ben", -6000}},
+		withParts(expense("Ana", 9000, "Ana", "Ben"), 1, 2))
 }
 
-func share(name string, parts int64) ledger.Share {
-	return ledger.Share{Name: name, Parts: parts}
+func TestGivesLeftoverCentsOfPartsToTheFirstPersonsNamedWhenThePayerDoesNotShare(t *testing.T) {
+	expectBalances(t, []ledger.Balance{{"Ana", -2}, {"Ben", -3}, {"Cem", -5}, {"Dia", 10}},
+		withParts(expense("Dia", 10, "Ana", "Ben", "Cem"), 1, 2, 4))
 }
 
-func TestRemove(t *testing.T) {
-	t.Run("marks the expense with that number", func(t *testing.T) {
-		first, second := expense("Ana", 1, "a", "Ben"), expense("Ana", 2, "b", "Ben")
-		list, err := ledger.Remove([]ledger.Expense{first, second}, 1)
-		want := []ledger.Expense{{Removed: true}, second}
-		if err != nil || !reflect.DeepEqual(list, want) {
-			t.Errorf("ledger.Remove: want %v, got %v, %v", want, list, err)
-		}
-	})
-	t.Run("refuses a number with no expense", func(t *testing.T) {
-		list := []ledger.Expense{expense("Ana", 1, "a", "Ben"), {Removed: true}}
-		for _, number := range []int{-1, 0, 2, 3} {
-			if _, err := ledger.Remove(list, number); err == nil {
-				t.Errorf("ledger.Remove(%d): want an error, got none", number)
-			}
-		}
-	})
+func TestSharesTheLargestAmountByTheLargestParts(t *testing.T) {
+	expectBalances(t, []ledger.Balance{{"Ana", 499_999_999_999}, {"Ben", -499_999_999_999}},
+		withParts(expense("Ana", 999_999_999_999, "Ana", "Ben"), ledger.MaxParts, ledger.MaxParts))
 }
 
-func TestAppend(t *testing.T) {
-	t.Run("adds an expense at the end", func(t *testing.T) {
-		first, second := expense("Ana", 1, "a", "Ben"), expense("Ana Maria", 2, "Pizza, wine", "Ana Maria")
-		list, err := ledger.Append([]ledger.Expense{first}, second)
-		want := []ledger.Expense{first, second}
-		if err != nil || !reflect.DeepEqual(list, want) {
-			t.Errorf("ledger.Append: want %v, got %v, %v", want, list, err)
-		}
-	})
-	t.Run("refuses an expense that would give a wrong result", func(t *testing.T) {
-		bad := map[string]ledger.Expense{
-			"amount zero":             expense("Ana", 0, "a", "Ben"),
-			"amount negative":         expense("Ana", -1, "a", "Ben"),
-			"no payer":                expense("", 1, "a", "Ben"),
-			"nothing bought":          expense("Ana", 1, "  ", "Ben"),
-			"shared by nobody":        expense("Ana", 1, "a"),
-			"empty name":              expense("Ana", 1, "a", ""),
-			"a person named twice":    expense("Ana", 1, "a", "Ben", "Ben"),
-			"comma in a name":         expense("Ana", 1, "a", "Ben,"),
-			"space around a name":     expense("Ana", 1, "a", "Ben "),
-			"line break in a name":    expense("A\nB", 1, "a", "Ben"),
-			"line break in what":      expense("Ana", 1, "a\nb", "Ben"),
-			"bytes that are not text": expense("Ana", 1, "a", "B\xff"),
-			"no part":                 byParts(1, share("Ben", 0)),
-			"negative parts":          byParts(1, share("Ben", -1)),
-			"too many parts":          byParts(1, share("Ben", math.MaxInt64), share("Ana", 1)),
-		}
-		for why, e := range bad {
-			if _, err := ledger.Append(nil, e); err == nil {
-				t.Errorf("ledger.Append with %s: want an error, got none", why)
-			}
-		}
-	})
-	t.Run("refuses a total too large to count", func(t *testing.T) {
-		list := []ledger.Expense{expense("Ana", math.MaxInt64, "a", "Ben")}
-		if _, err := ledger.Append(list, expense("Ana", 1, "b", "Ben")); err == nil {
-			t.Error("ledger.Append past the largest total: want an error, got none")
-		}
-	})
-}
-
-func TestBalances(t *testing.T) {
-	check := func(t *testing.T, list []ledger.Expense, want ...ledger.Balance) {
-		t.Helper()
-		if got := ledger.Balances(list); !reflect.DeepEqual(got, want) {
-			t.Errorf("ledger.Balances(%v): want %v, got %v", list, want, got)
+func TestRejectsBadParts(t *testing.T) {
+	cases := map[string][]int64{
+		"zero":     {1, 0},
+		"negative": {1, -1},
+		"too many": {1, ledger.MaxParts + 1},
+		"too few":  {1},
+		"surplus":  {1, 1, 1},
+	}
+	for name, parts := range cases {
+		if ledger.Check(withParts(expense("Ana", 100, "Ana", "Ben"), parts...)) == nil {
+			t.Errorf("ledger: Check with %s parts: expected an error, found none", name)
 		}
 	}
-	balance := func(name string, cents money.Cents) ledger.Balance {
-		return ledger.Balance{Name: name, Cents: cents}
+}
+
+func TestGivesAllLeftoverCentsToThePayerWhoShares(t *testing.T) {
+	expectBalances(t, []ledger.Balance{{"Ana", -333}, {"Ben", -333}, {"Cem", 666}},
+		expense("Cem", 1001-1, "Ana", "Ben", "Cem"))
+	expectBalances(t, []ledger.Balance{{"Ana", -333}, {"Ben", -333}, {"Cem", 666}},
+		expense("Cem", 1001, "Ana", "Ben", "Cem"))
+}
+
+func TestGivesAllLeftoverCentsOfPartsToThePayerWhoShares(t *testing.T) {
+	// The parts of 10 cents round down to 1, 2 and 5.
+	expectBalances(t, []ledger.Balance{{"Ana", -1}, {"Ben", 6}, {"Cem", -5}},
+		withParts(expense("Ben", 10, "Ana", "Ben", "Cem"), 1, 2, 4))
+}
+
+func TestNamesAnAmountOutOfRangeInEuros(t *testing.T) {
+	err := ledger.Check(expense("Ana", -1, "Ana"))
+	if want := "the amount of -€0.01 is out of range"; err == nil || err.Error() != want {
+		t.Errorf("ledger: Check: expected %q, found %v", want, err)
 	}
-	t.Run("credits the payer and debits those who share", func(t *testing.T) {
-		check(t, []ledger.Expense{expense("Ana", 3000, "Dinner", "Ana", "Ben", "Cem")},
-			balance("Ana", 2000), balance("Ben", -1000), balance("Cem", -1000))
-	})
-	t.Run("gives all leftover cents to the payer who shares", func(t *testing.T) {
-		check(t, []ledger.Expense{expense("Cem", 101, "a", "Ana", "Ben", "Cem")},
-			balance("Ana", -33), balance("Ben", -33), balance("Cem", 66))
-		// Dan pays, and takes 1 of 7 parts: 2, 2 and 0 cents, and 1 left over.
-		check(t, []ledger.Expense{byParts(5, share("Ana", 3), share("Ben", 3), share("Dan", 1))},
-			balance("Ana", -2), balance("Ben", -2), balance("Dan", 4))
-	})
-	t.Run("gives leftover cents to the first persons named when the payer does not share", func(t *testing.T) {
-		check(t, []ledger.Expense{expense("Dan", 101, "a", "Cem", "Ben", "Ana")},
-			balance("Ana", -33), balance("Ben", -34), balance("Cem", -34), balance("Dan", 101))
-	})
-	t.Run("shares by parts and gives leftover cents one to each person when the payer does not share", func(t *testing.T) {
-		check(t, []ledger.Expense{byParts(101, share("Ana", 1), share("Ben", 2))},
-			balance("Ana", -34), balance("Ben", -67), balance("Dan", 101))
-		check(t, []ledger.Expense{byParts(5, share("Ben", 3), share("Ana", 3), share("Cem", 1))},
-			balance("Ana", -2), balance("Ben", -3), balance("Cem", 0), balance("Dan", 5))
-	})
-	t.Run("shares large amounts and parts exactly", func(t *testing.T) {
-		check(t, []ledger.Expense{byParts(math.MaxInt64, share("Ana", math.MaxInt64-1), share("Ben", 1))},
-			balance("Ana", -(math.MaxInt64-1)), balance("Ben", -1), balance("Dan", math.MaxInt64))
-	})
-	t.Run("leaves out a removed expense", func(t *testing.T) {
-		check(t, []ledger.Expense{{Removed: true}})
-	})
-	t.Run("keeps a person whose balance is zero", func(t *testing.T) {
-		check(t, []ledger.Expense{expense("Cem", 5, "a", "Cem")}, balance("Cem", 0))
-	})
-	t.Run("orders names alphabetically whatever their case", func(t *testing.T) {
-		check(t, []ledger.Expense{expense("Cem", 3, "a", "ben", "Ben", "ana")},
-			balance("ana", -1), balance("Ben", -1), balance("ben", -1), balance("Cem", 3))
-	})
-	t.Run("orders accented letters with their plain letter", func(t *testing.T) {
-		// "E\u0301va" is Éva with the accent as a character of its own.
-		check(t, []ledger.Expense{expense("Zoe", 5, "a", "Łukasz", "Émil", "E\u0301va", "Fay", "Åsa")},
-			balance("Åsa", -1), balance("Émil", -1), balance("E\u0301va", -1), balance("Fay", -1),
-			balance("Łukasz", -1), balance("Zoe", 5))
-	})
 }

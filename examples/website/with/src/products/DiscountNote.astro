@@ -1,7 +1,0 @@
----
-/** The sentence about the discount for large orders, in the language of the page. */
-import { languageOf } from "../language/language";
-import { orderTexts } from "./texts";
----
-
-<p>{orderTexts[languageOf(Astro.url)].discount}</p>

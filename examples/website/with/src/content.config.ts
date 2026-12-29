@@ -1,4 +1,4 @@
-// Astro reads the collections from this file. Each belongs to a module.
-import { posts, spanishPosts } from "./news/collection";
+// Astro requires this file here; each collection is defined in its module.
+import { news, newsInSpanish } from './news/collection';
 
-export const collections = { posts, spanishPosts };
+export const collections = { news, newsInSpanish };

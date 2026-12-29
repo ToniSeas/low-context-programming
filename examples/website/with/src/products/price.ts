@@ -1,7 +1,6 @@
-import { locales, type Language } from "../language/language";
+import { locales, type Language } from '../languages/languages';
 
-const spanishEuros = new Intl.NumberFormat(locales.es, { style: "currency", currency: "EUR" });
-
-/** An amount in euros, as the pages of a language write it. */
-export const priceText = (amount: number, language: Language) =>
-  language === "es" ? spanishEuros.format(amount) : `€${amount.toFixed(2)}`;
+/** An amount of euros as a language writes it, rounded to the cent. */
+export function formatPrice(euros: number, language: Language): string {
+  return new Intl.NumberFormat(locales[language], { style: 'currency', currency: 'EUR' }).format(euros);
+}

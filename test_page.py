@@ -15,23 +15,24 @@ SOURCES = (ROOT / "SOURCES.md").read_text(encoding="utf-8")
 DOCUMENTS = [path for path in ROOT.glob("**/*.md") if not {".venv", "with", "without"} & {*path.parts}]
 
 
-@pytest.mark.parametrize("copy", ["AGENTS.md", "examples/website/with/AGENTS.md", "examples/expenses/with/AGENTS.md"])
-def test_every_copy_is_the_page(copy):
+def test_the_page_stands_alone():
+    links = re.findall(r"\]\(|https?://|`[^`]+\.md`", PAGE)
+    assert links == [], "LCP.md is given to an AI without the rest of this repository, so it can't point to anything"
+
+
+@pytest.mark.parametrize("example", ["website", "expenses"])
+def test_the_examples_were_made_with_the_page(example):
+    copy = f"examples/{example}/with/AGENTS.md"
     same = (ROOT / copy).read_text(encoding="utf-8") == PAGE
     assert same, (
         f"{copy} isn't LCP.md. After a change of the page, CONTRIBUTING.md says how the examples are made again"
     )
 
 
-def test_the_package_is_the_page():
-    _, _, text = (ROOT / ".apm/instructions/lcp.instructions.md").read_text(encoding="utf-8").split("---\n", 2)
-    assert text.strip() == PAGE.strip(), "Below its heading, .apm/instructions/lcp.instructions.md isn't LCP.md"
-
-
-def test_the_readme_installs_the_version_of_the_package():
-    [version] = re.findall(r"^version: (.+)$", (ROOT / "apm.yml").read_text(encoding="utf-8"), re.M)
-    installed = re.findall(r"low-context-programming[/#]v([\d.]+)", (ROOT / "README.md").read_text(encoding="utf-8"))
-    assert installed and {*installed} == {version}, f"README.md installs {installed}, and apm.yml says {version}"
+def test_the_readme_gets_the_version_of_the_page():
+    [version] = re.findall(r"^# .+ (\d+\.\d+\.\d+)$", PAGE, re.M)
+    commands = re.findall(r"low-context-programming/v([\d.]+)/", (ROOT / "README.md").read_text(encoding="utf-8"))
+    assert commands and {*commands} == {version}, f"README.md gets {commands}, and the title of LCP.md says {version}"
 
 
 def test_the_limits_of_a_comparison_are_those_of_the_tool():

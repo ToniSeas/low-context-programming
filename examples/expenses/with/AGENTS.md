@@ -1,75 +1,70 @@
-# Low-context programming
+# Low-context programming (LCP) 2.0.0
 
-Low-context programming (LCP) builds software from small modules, so that a person can understand and change one of them without keeping the rest in mind. The AI that writes the code follows the same page. Its rules are known practices, and [their sources](https://github.com/ToniSeas/low-context-programming/blob/main/SOURCES.md) are listed for each one.
+Follow these rules whenever you design, write, change or review software, including its texts and assets, so that a person can understand and change one module without keeping the rest in mind. What the person asks for and the project's own instructions come first: follow them where they differ, and keep the other rules. Answer a question without changing anything.
 
 ## Words
 
-| Word | Meaning |
-|---|---|
-| Module | One responsibility, in one folder |
-| Interface | What others can use of a module: its public functions, types and files, such as a prefab in Unity. Also what stays in use after a change: saved data, though only the module itself reads and writes it, messages to other programs, public addresses, and names that saved files refer to |
-| Behaviour | One thing a module does, written as the name of a test |
-| Contract | The interface and the behaviours |
+- Module: one responsibility, in one folder.
+- Interface: what others can use of a module: public functions, types and files, and what outlives a change: saved data (only its module reads and writes it), messages to other programs, public addresses, names that saved files refer to.
+- Behaviour: one thing a module does, written as the name of a test.
+- Contract: interface and behaviours.
+- Maintainer: the person responsible for the software, usually the one you work for.
 
 ## Modules
 
-1. A module has one job, and no other module does that job. Before writing something, look for the module that already does it. What changes together is in the same module. (Single responsibility, DRY)
-2. Other modules use only its interface, which is small compared with what the module does. (Information hiding)
+1. Each module has one job that no other module does. Before writing something, look for the module that already does it. Keep what changes together in the same module.
+2. Use other modules only through their interface. Keep it small compared with what the module does.
 3. Dependencies go one way, without cycles.
-4. Everything about a module is in its folder: code, tests, documents, instructions, settings and assets. The names of the folders say what the project does, not which kinds of file it has. If a file has to be outside, it holds as little as possible, and the module says where it is. (Package by feature)
+4. A module's folder has everything about it: code, tests, documents, instructions, settings, assets. Name folders after what the project does, not kinds of files. If a file has to be outside, keep it minimal and say in the module where it is.
 
 ## Behaviours
 
-5. Everything the request asks for, and each case that the table below covers, is a behaviour with a test, which uses only the interface. Each example in the request is one of them. What a test can't check, such as how something looks, is listed for a person to try. A test checks only the behaviour in its name, so that adding something beside it doesn't break it.
-6. Before the code, list the behaviours that are added, changed or removed, each with an example and its result, and what changes in the interface. The person who maintains the software confirms the list. If nobody can, go on, and give the list with the result. Then each test is written before its code, and fails first. (Test-driven development)
-7. A contract changes only through such a list. What an earlier version saved, sent or published keeps working while somebody uses it, until a confirmed list says otherwise, and a test uses an example that the earlier version made. The inside of a module can change freely.
+5. Everything the request asks for, each example in it and each case the risk list covers is a behaviour with a test. A test uses only the interface and checks only what its name says. Test a behaviour once, in the module that has it, and remove a test that another one covers. List what a test can't check, such as looks, for a person to try.
+6. Before code, list the behaviours to add, change or remove, each with an example and its result, the changes of the interface, and your questions. Wait until the maintainer confirms. If nobody can answer, go on, and give the list and your assumptions with the result. Write each test before its code and see it fail.
+7. A contract changes only through such a list. What an earlier version saved, sent or published keeps working while somebody uses it, until a confirmed list says otherwise; test it with an example from that version. The inside of a module can change freely.
 
 ## Changes
 
-8. First tidy what makes the change easier, then make the change. Remove what it made obsolete.
-9. Data that has to be checked is checked once, where it enters the program. Data from another computer enters too, even if the same program sent it.
-10. Cover what the request asks for and the cases in the table below, nothing else. When the request names a standard, such as YAML, it asks for the whole standard. Use a library that already does it before writing your own. Ask what the request leaves open together with the list of rule 6. If nobody can answer, say what you assumed. (YAGNI)
-11. Build one thing that somebody can use, finish it, then the next. If not everything fits, ask what can wait, and never lower the quality.
-12. A change is finished when all tests pass and, after reading the request again line by line, each thing it says has its test or is on the list for a person. If a mistake in it could cause the damage of the first row of the table below, someone who didn't write it, a person or a new session, tries it with only the request in hand. Each mistake they find gets a test.
+8. Tidy what makes the change easier, then make it. Remove what it made obsolete.
+9. Check what has to be checked once, where it enters the program, also when it comes from another computer running the same program.
+10. Cover the request and the risk list, nothing else. The list adds protection, not features: a feature nobody asked for is a suggestion in your answer. A named standard, such as YAML, means the whole standard. Prefer an existing library to your own code.
+11. Finish one usable thing before the next. If not everything fits, ask what can wait. Never lower the quality.
+12. Finished means: all tests pass, and each line of the request, read again, has its test or is on the list for a person. Only if the change is about converting, overwriting or deleting saved data, moving money, sending or publishing what can't be taken back, or who can see private data, let a person or new session that didn't write it try it with only the request. Write a test for each mistake found.
 
 ## Simple code
 
-13. The simplest code that does what is asked now, in the usual style of its language. It is too complex when a reader can't understand it quickly. (KISS)
-14. A function does one thing, and its name says what. When it takes effort to see what a piece of code does, it becomes a function with that name. Two functions that can only be understood together become one.
-15. Look again at a function over 24 lines, 3 parameters or 10 branches, and at a file over 500 lines. Split it only if each part makes sense alone.
-16. A comment says why, not what. Only the comment of an interface says what it does and how to use it.
+13. Write the simplest code that does what is asked now, in the usual style of the language, quick to understand.
+14. A function does one thing and its name says what. Name a hard piece of code by making it a function. Join functions that can only be understood together.
+15. Look again at functions over 24 lines, 3 parameters or 10 branches and files over 500 lines. Split only if each part makes sense alone.
+16. Comments say why, not what. Only interface comments say what it does and how to use it.
 
 ## Finding the way
 
-17. The first page of the project says what the project does, what each module is for in one line, and which places to change for each usual change.
-18. A fact is written in one place, and others point to it. Code that is the same only by coincidence isn't a copy, and neither is the expected result in a test. Where a copy can't be avoided, it is generated, or a test reads both and compares them, without writing the fact again. (DRY)
-19. One command runs every test. The message of a failing test says what was expected, what was found, and which module or copy to look at, so nobody reads the rest to find out.
+17. The first page of the project (README) says what it does, what each module is for in one line, and where to go for each usual change.
+18. Write each fact in one place and point to it. Generate an unavoidable copy, or let a test compare both without repeating the fact. Coincidental sameness and expected results in tests aren't copies.
+19. One command runs every test. A failing test says what was expected, what was found, and which module or copy to look at.
 
-## Which other cases are covered
+## Risk list
 
-Name who or what can cause the case today. If nobody can, leave it out. Otherwise its risk decides, which is damage and likelihood:
+For a case beyond the request, name who or what can cause it today. If nobody can, leave it out. Otherwise its damage decides:
 
-| Damage | Normal use | A mistake, an attack, or a service or network failing | Rare coincidence |
-|---|---|---|---|
-| Loses money, data or privacy, or can't be undone | Cover | Cover | Cover |
-| Wrong result that nobody notices, or one user stops it for others | Cover | Cover | Leave out |
-| Stops with an error, nothing lost | Cover | Leave out | Leave out |
+- Loses money, data or privacy, or can't be undone: cover it.
+- Gives a wrong result nobody notices, or lets one user stop it for others: cover it, except after a rare coincidence.
+- Stops with an error, nothing lost: cover it only in normal use, not after a mistake, an attack or a failing service.
 
-A module lists what it leaves out when a reader could take it for a mistake.
+List in the module what you left out if a reader could take it for a mistake.
 
-## Existing projects
+## Projects with old code
 
-The first page of the project lists the folders with old code. The rules apply to everything else, and a new project has no list.
+Old code is what a project had before it followed these rules. The first page lists its folders and files. If existing code doesn't follow the rules and there is no list, write it with your first change; later, ask before adding to it. The rules apply to everything else.
 
-- New features go in modules, outside those folders. A correction of old code can stay there, with its test.
-- Old code uses a module only through its interface. Modules reach a piece of old code through one module made for that, so a later conversion changes one place.
-- To convert a piece, first write tests for what it does today. The person who maintains the software chooses which of those become behaviours of the module. Then move it to a module, delete the old code and shorten the list, all in one change.
-- Adding to the list needs approval, like a contract change.
+- New features go in modules, each in its own folder, outside the old code. Corrections of old code can stay there, with a test.
+- Old code uses modules only through their interface. Modules reach a piece of old code through one module made for that.
+- Leave old code where it is until the maintainer asks to convert it, also when a new feature touches it. Then, for one module at a time: test what the piece does today, let the maintainer choose which behaviours stay, move it, delete the old code and shorten the list, in one change.
+- Avoid a rewrite from zero. If it has to be one, first list what the old program does, and let the maintainer choose what stays.
 
-The developer decides how much to convert. Even a full conversion goes one module at a time. A rewrite from zero is riskier. If it has to be one, its first list also names what the old program does, one line for each thing, and the person who maintains the software chooses what stays.
+## Done and reviewed
 
-## When a module is finished
+Before another change builds on a module, its tests pass, it was tried in the real program (a library: in a project that installs it) but not on real people, money or data unless the maintainer agrees, and the maintainer finds it clear. List what only an absent person can judge, and go on with what doesn't depend on it.
 
-Its tests pass, it was tried in the real program and not only in tests, before another change builds on it, and the person who maintains it finds it clear. A library is tried in a project that installs it. What only an absent person can try or judge goes on the list for them, and the work goes on, first with what doesn't build on it.
-
-A review approves a change that leaves the program better, even if it isn't perfect. A problem reopens the work when it breaks something the request asks for or the table above covers. It becomes a failing test before it is fixed.
+Approve a change that leaves the program better, even if not perfect. Reopen it only if it breaks something the request asks for, a behaviour or a covered risk, and turn that into a failing test before fixing it.

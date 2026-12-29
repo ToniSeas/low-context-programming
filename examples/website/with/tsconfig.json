@@ -1,5 +1,6 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "src"],
-  "exclude": ["dist", "src/testing", "src/**/*.test.ts"]
+  "include": [".astro/types.d.ts", "**/*"],
+  // Test code isn't type-checked: Node's types (@types/node) aren't installed.
+  "exclude": ["dist", "src/site-test", "**/*.test.ts"]
 }

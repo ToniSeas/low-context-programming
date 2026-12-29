@@ -1,44 +1,43 @@
 package ledger
 
-import "expenses/money"
+import "slices"
 
 // Payment is money that one person gives another to get even.
 type Payment struct {
 	From, To string
-	Cents    money.Cents
+	Cents    int64
 }
 
-// Settle gives the payments that bring every balance of list to zero, none
-// when nobody owes anything. Each time, the person who owes the most pays the
-// person who is owed the most, as much as possible. Of equal amounts, the
-// first in the alphabet comes first.
-func Settle(list []Expense) []Payment {
-	balances := Balances(list)
+// Settle returns the payments after which nobody owes anything. Each time, the
+// person who owes the most pays the person who is owed the most, as much as
+// possible; of equal amounts, the first in the order of Balances goes first.
+// The expenses must have passed Check.
+func Settle(expenses []Expense) []Payment {
+	balances := Balances(expenses)
 	var payments []Payment
-	for {
-		from, to := extremes(balances)
-		// The balances add up to zero, so nobody is owed once nobody owes.
-		if from == nil {
-			return payments
-		}
-		cents := min(-from.Cents, to.Cents)
-		from.Cents += cents
-		to.Cents -= cents
-		payments = append(payments, Payment{From: from.Name, To: to.Name, Cents: cents})
+	// The balances add up to zero, so while someone owes, someone is owed.
+	for slices.ContainsFunc(balances, owes) {
+		debtor := firstMost(balances, func(a, b int64) bool { return a < b })
+		creditor := firstMost(balances, func(a, b int64) bool { return a > b })
+		cents := min(-debtor.Cents, creditor.Cents)
+		debtor.Cents += cents
+		creditor.Cents -= cents
+		payments = append(payments, Payment{debtor.Person, creditor.Person, cents})
 	}
+	return payments
 }
 
-// extremes gives who owes the most and who is owed the most, or nil for both
-// when nobody owes. Of equal ones it gives the earliest in balances.
-func extremes(balances []Balance) (debtor, creditor *Balance) {
+func owes(b Balance) bool {
+	return b.Cents < 0
+}
+
+// firstMost returns the first balance that no other one beats.
+func firstMost(balances []Balance, beats func(a, b int64) bool) *Balance {
+	most := &balances[0]
 	for i := range balances {
-		b := &balances[i]
-		if b.Cents < 0 && (debtor == nil || b.Cents < debtor.Cents) {
-			debtor = b
-		}
-		if b.Cents > 0 && (creditor == nil || b.Cents > creditor.Cents) {
-			creditor = b
+		if beats(balances[i].Cents, most.Cents) {
+			most = &balances[i]
 		}
 	}
-	return debtor, creditor
+	return most
 }

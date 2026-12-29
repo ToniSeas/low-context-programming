@@ -1,10 +1,10 @@
-// Package ledger says what a valid expense is and who owes what.
+// Package ledger knows what an expense is and who owes what.
 package ledger
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
-	"math"
 	"slices"
 	"strings"
 	"unicode"
@@ -13,137 +13,138 @@ import (
 	"expenses/money"
 )
 
-// Expense is one payment, shared by the persons in For.
-//
-// In a list, the number of an expense is its position, counted from 1. So a
-// removed expense keeps its place, with Removed set and nothing else.
+// Expense is one payment shared by the people in For. Parts says how many parts
+// each of them takes, in the same order; nil means one each. The JSON names are
+// those of the saved file.
 type Expense struct {
-	Payer   string
-	Cents   money.Cents
-	What    string
-	For     []Share
-	Removed bool
+	Payer string   `json:"payer"`
+	Cents int64    `json:"cents"`
+	What  string   `json:"what"`
+	For   []string `json:"for"`
+	Parts []int64  `json:"parts,omitempty"`
 }
 
-// Share is a person who shares a cost, and how many parts of it they take.
-type Share struct {
-	Name  string
-	Parts int64
-}
+// MaxParts is the most parts one person can take. It keeps cents times parts
+// far from the limit of int64.
+const MaxParts = 1_000_000
 
 // Balance is what a person gets back (positive) or owes (negative).
 type Balance struct {
-	Name  string
-	Cents money.Cents
+	Person string
+	Cents  int64
 }
 
-// Append adds e to the end of list, or says why e can't be added. A list
-// built with Append, Remove and removed expenses is safe to give to Balances.
-func Append(list []Expense, e Expense) ([]Expense, error) {
-	if err := check(e); err != nil {
-		return nil, err
+// Check says why an expense is not acceptable, or returns nil.
+func Check(e Expense) error {
+	if e.Cents < 1 || e.Cents > money.Max {
+		return fmt.Errorf("the amount of %s is out of range", money.Format(e.Cents))
 	}
-	// No balance can be larger than the total, so a total that fits is enough.
-	total := e.Cents
-	for _, earlier := range list {
-		if earlier.Cents > math.MaxInt64-total {
-			return nil, errors.New("all amounts together are too large")
+	if err := checkText("the payer's name", e.Payer); err != nil {
+		return err
+	}
+	if err := checkText("the description", e.What); err != nil {
+		return err
+	}
+	if err := checkSharers(e.For); err != nil {
+		return err
+	}
+	return checkParts(e.Parts, len(e.For))
+}
+
+func checkParts(parts []int64, people int) error {
+	if parts != nil && len(parts) != people {
+		return fmt.Errorf("parts are given for %d of %d people", len(parts), people)
+	}
+	for _, count := range parts {
+		if count < 1 || count > MaxParts {
+			return fmt.Errorf("%d parts: a person takes from 1 to %d", count, MaxParts)
 		}
-		total += earlier.Cents
 	}
-	return append(list, e), nil
+	return nil
 }
 
-// Remove removes the expense with that number. The others keep theirs.
-func Remove(list []Expense, number int) ([]Expense, error) {
-	if number < 1 || number > len(list) || list[number-1].Removed {
-		return nil, fmt.Errorf("there is no expense %d", number)
-	}
-	list[number-1] = Expense{Removed: true}
-	return list, nil
-}
-
-func check(e Expense) error {
-	if e.Cents <= 0 {
-		return fmt.Errorf("the amount has to be more than %s", money.Cents(0))
-	}
-	if err := checkText(e.What); err != nil {
-		return fmt.Errorf("what was paid for: %w", err)
-	}
-	if err := checkName(e.Payer); err != nil {
-		return fmt.Errorf("payer: %w", err)
-	}
-	return checkShares(e.For)
-}
-
-func checkShares(shares []Share) error {
-	if len(shares) == 0 {
-		return errors.New("name at least one person who shares the cost")
+func checkSharers(people []string) error {
+	if len(people) == 0 {
+		return errors.New("nobody shares the expense")
 	}
 	seen := map[string]bool{}
-	var total int64
-	for _, s := range shares {
-		if err := checkName(s.Name); err != nil {
+	for _, person := range people {
+		if err := checkText("a name", person); err != nil {
 			return err
 		}
-		if seen[s.Name] {
-			return fmt.Errorf("%s is named twice", s.Name)
+		if seen[person] {
+			return fmt.Errorf("%s is named twice", person)
 		}
-		seen[s.Name] = true
-		if s.Parts < 1 {
-			return fmt.Errorf("%s has to take at least 1 part", s.Name)
-		}
-		if s.Parts > math.MaxInt64-total {
-			return errors.New("all parts together are too many")
-		}
-		total += s.Parts
+		seen[person] = true
 	}
 	return nil
 }
 
-// Commas and outer spaces would make "Ana," or "Ana " a second person.
-func checkName(name string) error {
-	if err := checkText(name); err != nil {
-		return fmt.Errorf("name: %w", err)
-	}
-	if strings.Contains(name, ",") || strings.TrimSpace(name) != name {
-		return fmt.Errorf("the name %q has a comma or a space around it", name)
-	}
-	return nil
-}
-
-// Each expense has to stay on one line, and be saved as it was typed.
-func checkText(text string) error {
-	if strings.TrimSpace(text) == "" {
-		return errors.New("it is empty")
-	}
-	if !utf8.ValidString(text) || strings.ContainsFunc(text, breaksLine) {
-		return fmt.Errorf("%q is not one line of UTF-8 text", text)
+// checkText keeps every expense on one line and every person under one name.
+func checkText(kind, text string) error {
+	switch {
+	case text == "":
+		return fmt.Errorf("%s is empty", kind)
+	case !utf8.ValidString(text):
+		return fmt.Errorf("%s is not valid UTF-8: %q", kind, text)
+	case strings.ContainsFunc(text, unicode.IsControl):
+		return fmt.Errorf("%s has a line break or other control character: %q", kind, text)
+	case text != strings.TrimSpace(text):
+		return fmt.Errorf("%s starts or ends with a space: %q", kind, text)
 	}
 	return nil
 }
 
-func breaksLine(r rune) bool {
-	return unicode.IsControl(r) || r == '\u2028' || r == '\u2029'
-}
-
-// Balances gives one balance for each person who paid or shared, in
-// alphabetical order. They add up to zero.
-func Balances(list []Expense) []Balance {
-	totals := map[string]money.Cents{}
-	for _, e := range list {
-		if e.Removed {
-			continue
-		}
+// Balances returns one balance for each person named in the expenses, in
+// alphabetical order. The expenses must have passed Check.
+func Balances(expenses []Expense) []Balance {
+	totals := map[string]int64{}
+	for _, e := range expenses {
 		totals[e.Payer] += e.Cents
-		for i, owed := range split(e) {
-			totals[e.For[i].Name] -= owed
+		for i, share := range shares(e) {
+			totals[e.For[i]] -= share
 		}
 	}
-	var balances []Balance
-	for name, cents := range totals {
-		balances = append(balances, Balance{Name: name, Cents: cents})
+	balances := make([]Balance, 0, len(totals))
+	for person, cents := range totals {
+		balances = append(balances, Balance{person, cents})
 	}
-	slices.SortFunc(balances, func(a, b Balance) int { return compareNames(a.Name, b.Name) })
+	slices.SortFunc(balances, alphabetically)
 	return balances
+}
+
+// shares splits the amount by parts, rounding down. The cents left over all go
+// to the payer if the payer shares, else one each to the first persons named.
+func shares(e Expense) []int64 {
+	var total int64
+	for i := range e.For {
+		total += partsOf(e, i)
+	}
+	shares, left := make([]int64, len(e.For)), e.Cents
+	for i := range shares {
+		shares[i] = e.Cents * partsOf(e, i) / total
+		left -= shares[i]
+	}
+	if payer := slices.Index(e.For, e.Payer); payer >= 0 {
+		shares[payer] += left
+		return shares
+	}
+	// Each rounding lost less than a cent, so fewer are left than people.
+	for i := range left {
+		shares[i]++
+	}
+	return shares
+}
+
+func partsOf(e Expense, i int) int64 {
+	if e.Parts == nil {
+		return 1
+	}
+	return e.Parts[i]
+}
+
+func alphabetically(a, b Balance) int {
+	return cmp.Or(
+		strings.Compare(strings.ToLower(a.Person), strings.ToLower(b.Person)),
+		strings.Compare(a.Person, b.Person))
 }

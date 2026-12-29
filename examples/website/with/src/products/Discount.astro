@@ -1,0 +1,12 @@
+---
+/** The sentence that says when there is a discount, in the language of the page. */
+import { languageOf } from '../languages/languages';
+import { discountFrom, discountPercent } from './order';
+
+const sentence = {
+  en: `Order ${discountFrom} or more of the same product and get ${discountPercent} % off that product.`,
+  es: `Si pides ${discountFrom} o más unidades del mismo producto, ese producto tiene un ${discountPercent} % de descuento.`,
+}[languageOf(Astro.url)];
+---
+
+<p>{sentence}</p>

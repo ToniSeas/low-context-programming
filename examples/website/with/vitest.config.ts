@@ -1,10 +1,4 @@
-import { defineConfig } from "vitest/config";
+import { defineConfig } from 'vitest/config';
 
-export default defineConfig({
-  test: {
-    include: ["src/**/*.test.ts"],
-    globalSetup: "src/testing/serve.ts",
-    testTimeout: 60000,
-    hookTimeout: 60000,
-  },
-});
+// Every test file builds the whole site, which takes a while.
+export default defineConfig({ test: { testTimeout: 120_000, hookTimeout: 120_000 } });

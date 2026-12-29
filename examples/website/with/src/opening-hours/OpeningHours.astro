@@ -1,38 +1,49 @@
 ---
-import { languageOf } from "../language/language";
+/** The opening hours as a section with its heading, in the language of the page. */
+import { languageOf } from '../languages/languages';
 
 const { heading, hours } = {
   en: {
-    heading: "Opening hours",
+    heading: 'Opening hours',
     hours: [
-      { days: "Tuesday to Saturday", time: "7:00 to 18:00" },
-      { days: "Sunday", time: "8:00 to 13:00" },
-      { days: "Monday", time: "Closed" },
+      { days: 'Monday', time: 'Closed' },
+      { days: 'Tuesday to Saturday', time: '7:00 to 18:00' },
+      { days: 'Sunday', time: '8:00 to 13:00' },
     ],
   },
   es: {
-    heading: "Horario",
+    heading: 'Horario',
     hours: [
-      { days: "De martes a sábado", time: "de 7:00 a 18:00" },
-      { days: "Domingo", time: "de 8:00 a 13:00" },
-      { days: "Lunes", time: "Cerrado" },
+      { days: 'Lunes', time: 'Cerrado' },
+      { days: 'De martes a sábado', time: 'De 7:00 a 18:00' },
+      { days: 'Domingo', time: 'De 8:00 a 13:00' },
     ],
   },
 }[languageOf(Astro.url)];
 ---
 
-<h2>{heading}</h2>
-<table>
-  <tbody>
-    {hours.map(({ days, time }) => (
-      <tr>
-        <th scope="row">{days}</th>
-        <td>{time}</td>
-      </tr>
-    ))}
-  </tbody>
-</table>
+<section>
+  <h2>{heading}</h2>
+  <dl>
+    {
+      hours.map(({ days, time }) => (
+        <div>
+          <dt>{days}</dt>
+          <dd>{time}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
 
 <style>
-  th { text-align: left; padding-right: 2rem; }
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px dotted var(--line);
+  }
+  dd {
+    margin: 0;
+  }
 </style>

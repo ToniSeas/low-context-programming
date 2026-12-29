@@ -1,0 +1,21 @@
+---
+import { addressIn, languageOf } from '../languages/languages';
+import Page from '../layout/Page.astro';
+
+const language = languageOf(Astro.url);
+const text = {
+  en: { title: 'Page not found', nothing: 'There is nothing at this address.', home: 'Go to the home page' },
+  es: { title: 'Página no encontrada', nothing: 'No hay nada en esta dirección.', home: 'Ir a la página de inicio' },
+}[language];
+---
+
+<Page title={text.title}>
+  <h1>{text.title}</h1>
+  <p>{text.nothing} <a href={addressIn(language, '/')}>{text.home}</a>.</p>
+  <script is:inline>
+    // The host answers every unknown address with the English page, also those below /es/.
+    if (document.documentElement.lang === 'en' && location.pathname.startsWith('/es/')) {
+      location.replace('/es/404/');
+    }
+  </script>
+</Page>

@@ -1,39 +1,39 @@
-// Package money reads and writes amounts, counted in whole cents so that
-// nothing is lost to rounding.
+// Package money turns amounts of money between text and whole cents.
 package money
 
 import (
 	"fmt"
-	"regexp"
 	"strconv"
 	"strings"
 )
 
-// Cents is an amount of money.
-type Cents int64
+// Max is the largest amount of one expense, in cents. It keeps sums far from
+// the limit of int64.
+const Max int64 = 999_999_999_999
 
-var amount = regexp.MustCompile(`^([0-9]+)(?:\.([0-9]{1,2}))?$`)
-
-// Parse reads an amount without a sign, such as "30", "30.5" or "30.00".
-func Parse(text string) (Cents, error) {
-	parts := amount.FindStringSubmatch(text)
-	if parts == nil {
-		return 0, fmt.Errorf("%q is not an amount such as 30.00", text)
+// Parse reads an amount such as "30", "30.5" or "30.00" as cents, from 1 to Max.
+func Parse(text string) (int64, error) {
+	whole, decimals, hasPoint := strings.Cut(text, ".")
+	if whole == "" || len(decimals) > 2 || (hasPoint && decimals == "") {
+		return 0, invalid(text)
 	}
-	decimals := parts[2] + strings.Repeat("0", 2-len(parts[2]))
-	cents, err := strconv.ParseInt(parts[1]+decimals, 10, 64)
-	if err != nil {
-		return 0, fmt.Errorf("the amount €%s is too large", text)
+	// ParseUint accepts digits only: no sign, space, exponent or second point.
+	cents, err := strconv.ParseUint(whole+decimals+strings.Repeat("0", 2-len(decimals)), 10, 64)
+	if err != nil || cents == 0 || cents > uint64(Max) {
+		return 0, invalid(text)
 	}
-	return Cents(cents), nil
+	return int64(cents), nil
 }
 
-// String writes the amount in euros with two decimals, as "€30.00", or
-// "-€10.00" when it is negative. Parse reads it without the sign.
-func (c Cents) String() string {
+func invalid(text string) error {
+	return fmt.Errorf("%q is not an amount from %s to %s, such as 30.00", text, Format(1), Format(Max))
+}
+
+// Format writes cents as euros with two decimals, such as "€30.00" or "-€0.05".
+func Format(cents int64) string {
 	sign := ""
-	if c < 0 {
-		sign, c = "-", -c
+	if cents < 0 {
+		sign, cents = "-", -cents
 	}
-	return fmt.Sprintf("%s€%d.%02d", sign, c/100, c%100)
+	return fmt.Sprintf("%s€%d.%02d", sign, cents/100, cents%100)
 }
