@@ -13,8 +13,9 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -78,17 +79,25 @@ def make(example: Path, image: str, program: Path, page: str, sessions: list[dic
             measures.commit(program, f"Request {number}")
             program.with_name(f"{program.name}-answer-{number}.md").write_text(answer["result"], encoding="utf-8")
             failed = measures.failed_checks(image, program, number)
-            sessions = [*sessions, {"cost": answer["cost"], "characters": answer["characters"], "failed": failed}]
+            measured = {name: answer[name] for name in ("made by", "cost", "characters")}
+            sessions = [*sessions, measured | {"failed": failed}]
             yield sessions
 
 
 def start(program: Path, page: str) -> None:
-    shutil.rmtree(program, ignore_errors=True)
+    if program.exists():
+        shutil.rmtree(program, onexc=remove_read_only)
     program.mkdir()
     if page:
         shutil.copy(page, program / "AGENTS.md")
     measures.git(program, "init", "-q")
     measures.commit(program, "Start")
+
+
+def remove_read_only(remove: Callable, path: str, _: Exception) -> None:
+    """Git writes its objects as read-only files, which Windows doesn't delete."""
+    os.chmod(path, stat.S_IWRITE)
+    remove(path)
 
 
 def save(record: Path, result: dict) -> None:
@@ -115,8 +124,20 @@ def session(program: Path, prompt: str, container: str) -> dict:
     answer = json.loads(process.stdout)
     if answer["is_error"]:
         raise RuntimeError(f"The session failed: {process.stdout[:2000]}")
-    characters = characters_read(answer["session_id"])
-    return {"result": answer["result"], "cost": round(answer["total_cost_usd"], 4), "characters": characters}
+    return {
+        "result": answer["result"],
+        "made by": made_by(answer["session_id"]),
+        "cost": round(answer["total_cost_usd"], 4),
+        "characters": characters_read(answer["session_id"]),
+    }
+
+
+def made_by(session_id: str, transcripts: Path = TRANSCRIPTS) -> str:
+    """The version and the model that a session really had, as its transcript says."""
+    [transcript] = transcripts.glob(f"*/{session_id}.jsonl")
+    entries = [json.loads(line) for line in transcript.read_text(encoding="utf-8").splitlines()]
+    answered = next(entry for entry in entries if (entry.get("message") or {}).get("model"))
+    return f"Claude Code {answered['version']}, {answered['message']['model']}"
 
 
 def characters_read(session_id: str, transcripts: Path = TRANSCRIPTS) -> int:
