@@ -7,21 +7,20 @@ from pathlib import Path
 
 MODEL = "claude-sonnet-5-6"
 TRANSCRIPTS = Path.home() / ".claude/projects"
+LOGIN = {"CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN"}
 
 
 def session(program: Path, prompt: str, container: str) -> dict:
-    """The session has no plugins, and its commands run only in the container."""
+    """The session has no plugins, personal settings or memory, and its commands run only in the container."""
     command = ["claude", "-p", "--setting-sources", "project", "--disable-slash-commands", "--strict-mcp-config"]
     command += ["--model", MODEL, "--output-format", "json", "--max-budget-usd", "4"]
     command += ["--permission-mode", "acceptEdits", "--permission-prompts", "none"]
     command += ["--allowedTools", f"Bash(docker exec {container} *),Read,Edit,Write,Glob,Grep"]
-    env = {name: value for name, value in os.environ.items() if name not in ("CLAUDECODE", "VIRTUAL_ENV")}
-    env["MSYS_NO_PATHCONV"] = "1"  # Git Bash would rewrite the paths of the container
     process = subprocess.run(
         command,
         input=prompt,
         cwd=program,
-        env=env,
+        env=clean_environment(),
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -36,6 +35,15 @@ def session(program: Path, prompt: str, container: str) -> dict:
         "cost": round(answer["total_cost_usd"], 4),
         "characters": characters_read(answer["session_id"]),
     }
+
+
+def clean_environment() -> dict[str, str]:
+    """The variables of the computer, without what another session of Claude Code, such as one around this, sets."""
+    env = {name: value for name, value in os.environ.items() if not name.startswith("CLAUDE") or name in LOGIN}
+    for name in ("AI_AGENT", "VIRTUAL_ENV"):
+        env.pop(name, None)
+    # Git Bash would rewrite the paths of the container.
+    return env | {"CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1", "MSYS_NO_PATHCONV": "1"}
 
 
 def made_by(session_id: str, transcripts: Path = TRANSCRIPTS) -> str:
