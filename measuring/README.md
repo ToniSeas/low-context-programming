@@ -7,6 +7,8 @@ uv run python -m make expenses ~/lcp-runs before=../LCP.md after=../my-page.md
 uv run python -m compare before after ~/lcp-runs/expenses.json
 ```
 
+Three programs are made at the same time, and each container can take up to 3 GB of memory. With less, add `--at-once 1`.
+
 It needs [uv](https://docs.astral.sh/uv/), Docker, and Claude Code with a login. `uv run pytest` runs the tests of this folder.
 
 | Module | What it is for |
