@@ -1,0 +1,20 @@
+---
+import { languagePaths } from "../../../languages/languages";
+import PostArticle from "../../../news/PostArticle.astro";
+import { publishedPosts } from "../../../news/posts";
+import Frame from "../../../page-frame/Frame.astro";
+
+export async function getStaticPaths() {
+  const paths = languagePaths.map(async ({ language, lang }) => {
+    const posts = await publishedPosts(language);
+    return posts.map((post) => ({ params: { lang, name: post.name }, props: { post } }));
+  });
+  return (await Promise.all(paths)).flat();
+}
+
+const { post } = Astro.props;
+---
+
+<Frame title={post.title}>
+  <PostArticle post={post} />
+</Frame>

@@ -17,7 +17,7 @@ DOCUMENTS = [path for path in ROOT.glob("**/*.md") if not {".venv", "with", "wit
 
 def test_the_page_stands_alone():
     links = re.findall(r"\]\(|https?://|`[^`]+\.md`", PAGE)
-    assert links == [], "LCP.md is given to an AI without the rest of this repository, so it can't point to anything"
+    assert links == [], "LCP.md is copied into projects without the rest of this repository, so it can't point to anything"
 
 
 @pytest.mark.parametrize("example", ["website", "expenses"])
@@ -39,7 +39,7 @@ def test_the_limits_of_a_comparison_are_those_of_the_tool():
     text = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
     rows = re.findall(r"^   \| \d \| (.+?) \| (.+?) \|$", text, re.M)
     limits = [f"{SHARE:.0%}".replace("%", " %")] * (len(MEASURES) - 1)
-    assert [name for name, _ in rows] == list(MEASURES), "CONTRIBUTING.md and compare.py have other measures"
+    assert [name for name, _ in rows] == list(MEASURES), "CONTRIBUTING.md and measuring/compare have other measures"
     assert [limit for _, limit in rows] == ["one more or one less, on average", *limits] and ONE_CHECK == 1
     assert "one case of ten" in text and CHANCE == 0.1
 

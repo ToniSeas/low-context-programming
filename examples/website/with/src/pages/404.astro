@@ -1,5 +1,11 @@
 ---
-import NotFoundPage from '../not-found/NotFoundPage.astro';
+import { languageAt } from "../languages/languages";
+import NotFound from "../not-found/NotFound.astro";
+import Frame from "../page-frame/Frame.astro";
+
+const title = { en: "Page not found", es: "Página no encontrada" }[languageAt(Astro.url.pathname)];
 ---
 
-<NotFoundPage />
+<Frame title={title}>
+  <NotFound />
+</Frame>

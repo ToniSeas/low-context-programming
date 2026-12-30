@@ -1,31 +1,29 @@
-/**
- * The languages of the site. English pages are at their address, Spanish pages at
- * the same address after `/es`. A page finds its language with `languageOf(Astro.url)`
- * and keeps its own texts.
- */
-export type Language = 'en' | 'es';
+// The languages of the site. An English page has its own address; the Spanish one has the same after /es.
+// Also used in the browser, so nothing here may depend on Astro.
 
-/** For formatting dates and prices. */
-export const locales: Record<Language, string> = { en: 'en-GB', es: 'es-ES' };
+export type Language = "en" | "es";
 
-/** What each language calls itself. */
-export const languageNames: Record<Language, string> = { en: 'English', es: 'Español' };
+/** What a link to a language is called: its own name for itself. */
+export const languageNames: Record<Language, string> = { en: "English", es: "Español" };
 
-const spanishStart = /^\/es(?=\/|$)/;
+const spanish = /^\/es(?=\/|$)/;
 
-export function languageOf(url: URL): Language {
-  return spanishStart.test(url.pathname) ? 'es' : 'en';
+export function languageAt(address: string): Language {
+  return spanish.test(address) ? "es" : "en";
 }
 
-export function otherLanguage(language: Language): Language {
-  return language === 'en' ? 'es' : 'en';
+/** The address of the same page in `language`, from its address in either language. */
+export function addressIn(language: Language, address: string) {
+  const english = address.replace(spanish, "") || "/";
+  return language === "es" ? `/es${english}` : english;
 }
 
-/** The address in a language of the page that has `english` as its English address. */
-export function addressIn(language: Language, english: string): string {
-  return language === 'es' ? `/es${english}` : english;
+export function otherThan(language: Language): Language {
+  return language === "en" ? "es" : "en";
 }
 
-export function englishAddress(address: string): string {
-  return address.replace(spanishStart, '') || '/';
-}
+/** For `getStaticPaths` of a page in `src/pages/[...lang]/`: one path for each language. */
+export const languagePaths: { language: Language; lang: string | undefined }[] = [
+  { language: "en", lang: undefined },
+  { language: "es", lang: "es" },
+];

@@ -1,0 +1,32 @@
+---
+import { addressIn, languageAt } from "../languages/languages";
+
+const language = languageAt(Astro.url.pathname);
+const text = {
+  en: { title: "Page not found", nothing: "There is nothing at this address.", home: "Go to the home page" },
+  es: { title: "Página no encontrada", nothing: "No hay nada en esta dirección.", home: "Ir a la página de inicio" },
+}[language];
+---
+
+<h1>{text.title}</h1>
+<p>{text.nothing} <a href={addressIn(language, "/")}>{text.home}</a></p>
+
+<script>
+  // The server answers every unknown address with the English page (see README),
+  // so under /es the Spanish one has to take its place here, in the browser.
+  import { addressIn, languageAt, otherThan } from "../languages/languages";
+
+  async function fitToAddress() {
+    const address = location.pathname;
+    const language = languageAt(address);
+    if (document.documentElement.lang !== language) {
+      const response = await fetch(addressIn(language, "/404/"));
+      const page = new DOMParser().parseFromString(await response.text(), "text/html");
+      document.documentElement.replaceWith(page.documentElement);
+    }
+    // the built page can't know which address it will answer
+    document.querySelector<HTMLAnchorElement>("header a[hreflang]")!.href = addressIn(otherThan(language), address);
+  }
+
+  void fitToAddress();
+</script>

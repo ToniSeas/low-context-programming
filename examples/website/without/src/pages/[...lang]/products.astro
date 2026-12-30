@@ -1,60 +1,83 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import { products } from '../../data/products';
-import { langPaths, priceLocales, ui, type Lang } from '../../i18n';
+import Layout from "../../layouts/Layout.astro";
+import { langOf, langPaths, text } from "../../lib/i18n";
+import { formatPrice } from "../../lib/posts";
 
 export const getStaticPaths = langPaths;
 
-interface Props {
-  lang: Lang;
-}
-const { lang } = Astro.props;
-const euro = new Intl.NumberFormat(priceLocales[lang], { style: 'currency', currency: 'EUR' });
+const lang = langOf(Astro.url.pathname);
+const products = [
+  {
+    id: "rye-loaf",
+    price: 5.2,
+    en: { name: "Rye loaf", description: "A dense, dark loaf with a firm crust and a gentle sourness." },
+    es: { name: "Pan de centeno", description: "Un pan denso y oscuro, de corteza firme y con un suave toque ácido." },
+  },
+  {
+    id: "corn-bread",
+    price: 3.5,
+    en: { name: "Corn bread", description: "Golden and slightly sweet, with a soft, crumbly middle." },
+    es: { name: "Pan de maíz", description: "Dorado y ligeramente dulce, con una miga tierna que se desmenuza." },
+  },
+  {
+    id: "roll",
+    price: 0.6,
+    en: { name: "Roll", description: "A small roll, crisp outside and light inside." },
+    es: { name: "Panecillo", description: "Un panecillo pequeño, crujiente por fuera y esponjoso por dentro." },
+  },
+  {
+    id: "cheesecake",
+    price: 18,
+    en: { name: "Cheesecake", description: "A whole baked cheesecake, rich and creamy, for sharing." },
+    es: { name: "Tarta de queso", description: "Una tarta de queso al horno entera, intensa y cremosa, para compartir." },
+  },
+];
 ---
 
-<Layout title={ui[lang].products}>
-  <h1>{ui[lang].products}</h1>
-  <p class="note">{ui[lang].discount}</p>
+<Layout title={text[lang].products}>
+  <h1>{text[lang].products}</h1>
+  <p>{text[lang].discount}</p>
+  <noscript><p class="note">{text[lang].needsScript}</p></noscript>
   <ul class="products">
-    {products.map(({ name, description, price }, index) => (
+    {products.map((product) => (
       <li>
-        <div>
-          <h2><label for={`quantity-${index}`}>{name[lang]}</label> <span class="price">{euro.format(price)}</span></h2>
-          <p>{description[lang]}</p>
-        </div>
-        {/* Shown by the script: without it there is no total to fill these in for. */}
-        <input id={`quantity-${index}`} type="number" min="0" step="1" inputmode="numeric" placeholder="0" data-price={price} hidden />
+        <h2><label for={product.id}>{product[lang].name}</label></h2>
+        <p class="price">{formatPrice(product.price, lang)}</p>
+        <p>{product[lang].description}</p>
+        {/* Hidden until the script runs: without it the total would not follow. */}
+        <input id={product.id} type="number" min="0" step="1" inputmode="numeric" placeholder="0" data-price={product.price} hidden />
       </li>
     ))}
   </ul>
-  <p class="total" role="status" data-locale={priceLocales[lang]} hidden>
-    {ui[lang].total}: <span>{euro.format(0)}</span>
-  </p>
+  <p class="total" role="status" data-label={text[lang].total} data-invalid={text[lang].invalidQuantity} hidden></p>
 </Layout>
 
 <script>
-  import { orderTotal } from '../../lib/order';
+  import { langOf } from "../../lib/i18n";
+  import { orderTotal, parseQuantity } from "../../lib/order";
+  import { formatPrice } from "../../lib/posts";
 
-  const inputs = [...document.querySelectorAll<HTMLInputElement>('input[data-price]')];
-  const status = document.querySelector<HTMLElement>('.total')!;
-  const amount = status.querySelector('span')!;
-  const euro = new Intl.NumberFormat(status.dataset.locale, { style: 'currency', currency: 'EUR' });
+  const lang = langOf(location.pathname);
+  const inputs = [...document.querySelectorAll<HTMLInputElement>("input[data-price]")];
+  const status = document.querySelector<HTMLElement>(".total")!;
 
   function update() {
-    const lines = inputs.map((input) => ({
-      price: Number(input.dataset.price),
-      // An empty, negative or broken number counts as none.
-      quantity: input.validity.valid ? Number(input.value) : 0,
-    }));
-    amount.textContent = euro.format(orderTotal(lines));
+    const lines = inputs.map((input) => {
+      // A number field has an empty value while it holds something that is not a number.
+      const quantity = input.validity.badInput ? undefined : parseQuantity(input.value);
+      input.setAttribute("aria-invalid", String(quantity === undefined));
+      return { price: Number(input.dataset.price), quantity };
+    });
+    const valid = lines.filter((line): line is { price: number; quantity: number } => line.quantity !== undefined);
+    status.textContent =
+      valid.length < lines.length
+        ? status.dataset.invalid!
+        : `${status.dataset.label}: ${formatPrice(orderTotal(valid), lang)}`;
   }
 
-  for (const input of inputs) {
-    input.addEventListener('input', update);
-    input.hidden = false;
-  }
-  status.hidden = false;
-  // The browser may bring back what was typed before, when someone returns to the page.
-  window.addEventListener('pageshow', update);
+  for (const element of [...inputs, status]) element.hidden = false;
+  for (const input of inputs) input.addEventListener("input", update);
+  // The browser may bring back earlier quantities when the visitor returns to the page.
+  addEventListener("pageshow", update);
   update();
 </script>

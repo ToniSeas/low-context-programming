@@ -4,20 +4,20 @@ Questions and ideas go in [issues](https://github.com/ToniSeas/low-context-progr
 
 ## Changing the page
 
-An improvement to `LCP.md` has to be shown, not felt. It is easy to be fooled: a rule that told the AI what to read looked obvious, was measured, changed nothing, and went.
+An improvement to `LCP.md` has to be shown, not felt. It is easy to be fooled: a rule about what to read before a change looked obvious, was measured, changed nothing, and went.
 
-1. **Find who defined it.** A rule is a known practice with a source in [SOURCES.md](SOURCES.md), and so is the way it is written for an AI. LCP doesn't invent rules or numbers that somebody else has already worked out.
+1. **Find who defined it.** A rule is a known practice with a source in [SOURCES.md](SOURCES.md). People and AI read the same page, so each sentence has to make sense for somebody who writes alone, and for an AI that helps. LCP doesn't invent rules or numbers that somebody else has already worked out.
 2. **Say what should change, before measuring.** Write in the pull request which measure should get better, and why.
 3. **Make the same programs with both pages.** Each example is made three times with the old page and three times with the new one, by new AI sessions:
 
    ```bash
    cd measuring
-   uv run python make.py expenses ~/lcp-runs before=../LCP.md after=../my-page.md
-   uv run python make.py website ~/lcp-runs before=../LCP.md after=../my-page.md
-   uv run python compare.py before after ~/lcp-runs/expenses.json ~/lcp-runs/website.json
+   uv run python -m make expenses ~/lcp-runs before=../LCP.md after=../my-page.md
+   uv run python -m make website ~/lcp-runs before=../LCP.md after=../my-page.md
+   uv run python -m compare before after ~/lcp-runs/expenses.json ~/lcp-runs/website.json
    ```
 
-   It needs Docker, [uv](https://docs.astral.sh/uv/) and Claude Code. If you have no AI to spend, send the first two steps, and I'll measure it.
+   [measuring/](measuring/README.md) says what that needs. If you have no AI to spend, send the first two steps, and I'll measure it.
 4. **The comparison decides.** It looks at the measures in this order, and the first one that differs settles it:
 
    | Order | Measure | Differs from |

@@ -1,49 +1,41 @@
 # News
 
-To write a post, add a Markdown file to `posts/`. Its name becomes the address:
-`posts/plum-cake.md` is `/news/plum-cake/`.
+One post is one Markdown file directly in `posts/`. Its name is its address:
+`posts/plum-season.md` is at `/news/plum-season/`. Renaming the file breaks
+links that people have saved.
 
-```markdown
+```
 ---
-title: "Plum cake is back"
-date: 2026-09-04
+title: Plum season
+date: 2026-09-12
 draft: true
 ---
 
-The text.
+The text of the post.
 ```
 
-`title` and `date` (year-month-day, without quotes) are required. `draft: true`
-keeps the post off the site; remove the line to publish it. A draft is only kept
-off the website: whoever can read this folder can read it.
+`draft: true` keeps a post off the site; remove the line to publish it.
+A post with a later date than today is published all the same.
+A mistake stops the build and names the file (`collection.ts` has the rules).
 
 ## Spanish
 
-To translate a post, add a file with the **same name** to `posts-es/`:
-`posts-es/plum-cake.md` is shown at `/es/news/plum-cake/`.
+The translation of a post is a file of the same name in `posts-es/`, with only
+the title above the text:
 
-```markdown
+```
 ---
-title: "Vuelve la tarta de ciruelas"
+title: Temporada de ciruelas
 ---
 
-El texto.
+El texto de la entrada.
 ```
 
-It has only a `title`; date and `draft` are those of the post. Write the path of a
-picture from `posts/` as `../posts/picture.jpg`. A post without a translation is
-shown on the Spanish site in English, with a note. A changed post doesn't mark its
-translation as out of date: change both.
+The date and `draft` are the post's own. A post without a translation is shown
+on the Spanish site in English, with a note. A translation whose post is
+missing, for example after renaming only the post, stops the build.
 
-## Mistakes
+For other modules: `PostList.astro`, `PostArticle.astro`, `posts.ts`, and
+`collection.ts` for `src/content.config.ts`.
 
-The build stops at any other line between the `---`, at a date that doesn't exist,
-at a file in a subfolder, at a Markdown file that doesn't end in `.md`, at a file
-name with `?`, `#` or `%` and at a translation without a post of the same name.
-
-While `npm run dev` runs, restart it after publishing a draft that has a translation.
-
-Left out: a post dated in the future is shown at once. Use `draft: true` to hold it back.
-
-Outside this folder: `src/content.config.ts` registers the posts, and
-`src/pages/news/` and `src/pages/es/news/` give the pages their addresses.
+Left out: files ending in `.markdown` are not read.

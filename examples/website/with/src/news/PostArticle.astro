@@ -1,0 +1,25 @@
+---
+// One whole post. Where it isn't translated, a note says that it is in English.
+import { render } from "astro:content";
+import { languageAt } from "../languages/languages";
+import PostDate from "./PostDate.astro";
+import type { Post } from "./posts";
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const { Content } = await render(post.text);
+// only the Spanish site can lack a translation
+const untranslated = post.textLanguage !== languageAt(Astro.url.pathname);
+const textLanguage = untranslated ? post.textLanguage : undefined;
+---
+
+<article>
+  {untranslated && <p class="note">Esta entrada todavía no está traducida; se muestra en inglés.</p>}
+  <h1 lang={textLanguage}>{post.title}</h1>
+  <PostDate date={post.date} />
+  <div lang={textLanguage}>
+    <Content />
+  </div>
+</article>

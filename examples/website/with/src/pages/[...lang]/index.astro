@@ -1,0 +1,25 @@
+---
+import { languageAt, languagePaths } from "../../languages/languages";
+import PostList from "../../news/PostList.astro";
+import OpeningHours from "../../opening-hours/OpeningHours.astro";
+import DiscountNote from "../../order/DiscountNote.astro";
+import Frame from "../../page-frame/Frame.astro";
+
+export function getStaticPaths() {
+  return languagePaths.map(({ lang }) => ({ params: { lang } }));
+}
+
+const text = {
+  en: { title: "Home", heading: "Bread and cake from Corn & Rye", hours: "Opening hours", news: "Latest news" },
+  es: { title: "Inicio", heading: "Pan y tartas de Corn & Rye", hours: "Horario", news: "Últimas noticias" },
+}[languageAt(Astro.url.pathname)];
+---
+
+<Frame title={text.title}>
+  <h1>{text.heading}</h1>
+  <DiscountNote />
+  <h2>{text.hours}</h2>
+  <OpeningHours />
+  <h2>{text.news}</h2>
+  <PostList limit={3} />
+</Frame>

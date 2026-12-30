@@ -1,33 +1,42 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import PostList from '../../components/PostList.astro';
-import { openingHours } from '../../data/hours';
-import { langPaths, ui, type Lang } from '../../i18n';
-import { getPosts } from '../../lib/news';
+import Layout from "../../layouts/Layout.astro";
+import PostList from "../../components/PostList.astro";
+import { langOf, langPaths, localUrl, text } from "../../lib/i18n";
+import { getPosts } from "../../lib/news";
 
 export const getStaticPaths = langPaths;
 
-interface Props {
-  lang: Lang;
-}
-const { lang } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+const t = text[lang];
+const hours = {
+  en: [
+    { days: "Monday", time: "Closed" },
+    { days: "Tuesday to Saturday", time: "7:00 to 18:00" },
+    { days: "Sunday", time: "8:00 to 13:00" },
+  ],
+  es: [
+    { days: "Lunes", time: "Cerrado" },
+    { days: "De martes a sábado", time: "de 7:00 a 18:00" },
+    { days: "Domingo", time: "de 8:00 a 13:00" },
+  ],
+}[lang];
 const latest = (await getPosts(lang)).slice(0, 3);
 ---
 
 <Layout>
-  <h1>{ui[lang].welcome}</h1>
-  <p class="note">{ui[lang].discount}</p>
+  <h1>{t.homeHeading}</h1>
+  <p>{t.welcome} <a href={localUrl("/products/", lang)}>{t.whatWeBake}</a>.</p>
+  <p>{t.homeDiscount}</p>
 
-  <h2>{ui[lang].openingHours}</h2>
-  <dl>
-    {openingHours.map(({ days, hours }) => (
-      <Fragment>
-        <dt>{days[lang]}</dt>
-        <dd>{hours[lang]}</dd>
-      </Fragment>
-    ))}
-  </dl>
+  <h2>{t.openingHours}</h2>
+  <table>
+    <tbody>
+      {hours.map(({ days, time }) => (
+        <tr><th scope="row">{days}</th><td>{time}</td></tr>
+      ))}
+    </tbody>
+  </table>
 
-  <h2>{ui[lang].latestNews}</h2>
+  <h2>{t.latestNews}</h2>
   <PostList posts={latest} />
 </Layout>

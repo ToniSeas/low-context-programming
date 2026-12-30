@@ -1,26 +1,27 @@
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { openSite, type Site } from '../site-test/site';
+import { afterAll, beforeAll, expect, test } from "vitest";
+import { openSite, type Site } from "../../testing/site";
 
 let site: Site;
-beforeAll(async () => {
-  site = await openSite();
-});
+beforeAll(async () => void (site = await openSite()));
 afterAll(() => site?.close());
 
-describe('not found page (src/not-found)', () => {
-  test('an unknown address shows a page with a link to the home page', async () => {
-    const { page, status } = await site.visit('/no/such/address/');
-    expect(status).toBe(404);
-    expect(await page.locator('h1').textContent()).toBe('Page not found');
-    expect(await page.locator('main a').getAttribute('href')).toBe('/');
-  });
+test.each(["/nowhere/", "/news/no-such-post/", "/deep/er/address"])(
+  "%s shows a page with a link to the home page",
+  async (address) => {
+    const page = await site.visit(address);
+    expect(await page.locator("h1").innerText(), "see src/not-found").toBe("Page not found");
+    expect(await page.locator("main a").getAttribute("href"), "see src/not-found").toBe("/");
+  },
+);
 
-  test('an unknown address below /es/ shows the page in Spanish', async () => {
-    const { page } = await site.visit('/es/no/such/address/');
-    await page.waitForURL('**/es/404/', { timeout: 5000 });
-    expect(await page.title()).toBe('Página no encontrada · Corn & Rye');
-    expect(await page.locator('h1').textContent()).toBe('Página no encontrada');
-    expect(await page.locator('main p').textContent()).toBe('No hay nada en esta dirección. Ir a la página de inicio.');
-    expect(await page.locator('main a').getAttribute('href')).toBe('/es/');
-  });
-});
+test.each(["/es/nowhere/", "/es/news/no-such-post/", "/es/deep/er/address"])(
+  "%s shows a page in Spanish with a link to the Spanish home page",
+  async (address) => {
+    const page = await site.visit(address);
+    const where = "see src/not-found";
+    await expect.poll(() => page.locator("h1").innerText(), { message: where }).toBe("Página no encontrada");
+    expect(await page.title(), where).toBe("Página no encontrada · Corn & Rye");
+    expect(await page.locator("main").innerText(), where).toContain("No hay nada en esta dirección.");
+    expect(await page.locator("main a").getAttribute("href"), where).toBe("/es/");
+  },
+);

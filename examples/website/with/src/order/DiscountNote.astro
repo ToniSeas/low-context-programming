@@ -1,0 +1,12 @@
+---
+// The discount in a sentence, in the language of the page.
+import { languageAt } from "../languages/languages";
+import { discountFrom, discountPercent } from "./total";
+
+const text = {
+  en: `Order ${discountFrom} or more of the same product and get ${discountPercent}% off that product.`,
+  es: `Si pides ${discountFrom} o más unidades del mismo producto, tienes un ${discountPercent} % de descuento en ese producto.`,
+}[languageAt(Astro.url.pathname)];
+---
+
+<p class="note">{text}</p>

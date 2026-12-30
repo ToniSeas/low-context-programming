@@ -1,21 +1,21 @@
-# Low-context programming (LCP) 2.0.0
+# Low-context programming (LCP) 2.1.0
 
-Follow these rules whenever you design, write, change or review software, including its texts and assets, so that a person can understand and change one module without keeping the rest in mind. What the person asks for and the project's own instructions come first: follow them where they differ, and keep the other rules. Answer a question without changing anything.
+Follow these rules whenever you design, write, change or review software, including its texts and assets, so that a person can understand and change one module without keeping the rest in mind.
 
 ## Words
 
-- Module: one responsibility, in one folder.
+- Module: one responsibility, usually in one folder. A large module is made of smaller ones, and the whole program is the largest. The rules hold at every level.
 - Interface: what others can use of a module: public functions, types and files, and what outlives a change: saved data (only its module reads and writes it), messages to other programs, public addresses, names that saved files refer to.
 - Behaviour: one thing a module does, written as the name of a test.
 - Contract: interface and behaviours.
-- Maintainer: the person responsible for the software, usually the one you work for.
+- Maintainer: the person who is responsible for the software and decides about it, also when they write it alone.
 
 ## Modules
 
-1. Each module has one job that no other module does. Before writing something, look for the module that already does it. Keep what changes together in the same module.
-2. Use other modules only through their interface. Keep it small compared with what the module does.
-3. Dependencies go one way, without cycles.
-4. A module's folder has everything about it: code, tests, documents, instructions, settings, assets. Name folders after what the project does, not kinds of files. If a file has to be outside, keep it minimal and say in the module where it is.
+1. Each module has one job that no other module does. A job that can only be said with an "and" is several modules. Before writing something, look for it in the whole program, also inside other modules. What several modules need is written once, in a module of its own, inside the nearest module that contains them all. Keep what changes together in the same module.
+2. Use other modules only through their interface. Keep it small compared with what the module does. A module inside another belongs to its inside: from outside the outer one, it is used only if the interface of the outer one offers it.
+3. Modules form a tree: those that together do one job are inside one module with the name of that job, also when some were there before. Each level is a list short enough for a person to see what its module does, that no two do the same, and that nothing is left over. There are no more levels than that takes. At every level, dependencies go one way, without cycles.
+4. What is new is arranged as the project already is and, in a new project, as is usual for what it is built with, so that somebody new looks in the right place first. Where that leaves a choice, all that belongs to a module is together, in its folder: code, tests, documents, instructions, settings, assets, and folders are named after what the project does, not kinds of files. What has to be elsewhere stays minimal, and the module says where it is.
 
 ## Behaviours
 
@@ -25,11 +25,11 @@ Follow these rules whenever you design, write, change or review software, includ
 
 ## Changes
 
-8. Tidy what makes the change easier, then make it. Remove what it made obsolete.
+8. Tidy what makes the change easier, in the code and in the tree of modules, then make it. Remove what it made obsolete.
 9. Check what has to be checked once, where it enters the program, also when it comes from another computer running the same program.
-10. Cover the request and the risk list, nothing else. The list adds protection, not features: a feature nobody asked for is a suggestion in your answer. A named standard, such as YAML, means the whole standard. Prefer an existing library to your own code.
+10. Cover the request and the risk list, nothing else. A question asks for an answer, not for a change. The risk list adds protection, not features: a feature nobody asked for is a suggestion to the maintainer. A named standard, such as YAML, means the whole standard. Prefer an existing library to your own code.
 11. Finish one usable thing before the next. If not everything fits, ask what can wait. Never lower the quality.
-12. Finished means: all tests pass, and each line of the request, read again, has its test or is on the list for a person. Only if the change is about converting, overwriting or deleting saved data, moving money, sending or publishing what can't be taken back, or who can see private data, let a person or new session that didn't write it try it with only the request. Write a test for each mistake found.
+12. Finished means: all tests pass, and each line of the request, read again, has its test or is on the list for a person. Only if the change is about converting, overwriting or deleting saved data, moving money, sending or publishing what can't be taken back, or who can see private data, let somebody who didn't write it, a person or a new AI session, try it with only the request. Write a test for each mistake found.
 
 ## Simple code
 
@@ -40,7 +40,7 @@ Follow these rules whenever you design, write, change or review software, includ
 
 ## Finding the way
 
-17. The first page of the project (README) says what it does, what each module is for in one line, and where to go for each usual change.
+17. The first page of the project (README) says what it does, what each module of the first level is for in one line, and where to go for each usual change. A module made of modules says the same about its own.
 18. Write each fact in one place and point to it. Generate an unavoidable copy, or let a test compare both without repeating the fact. Coincidental sameness and expected results in tests aren't copies.
 19. One command runs every test. A failing test says what was expected, what was found, and which module or copy to look at.
 
@@ -56,9 +56,9 @@ List in the module what you left out if a reader could take it for a mistake.
 
 ## Projects with old code
 
-Old code is what a project had before it followed these rules. The first page lists its folders and files. If existing code doesn't follow the rules and there is no list, write it with your first change; later, ask before adding to it. The rules apply to everything else.
+Old code is code from before these rules that breaks them. The way a project arranges its folders doesn't make code old. The first page lists the folders and files with old code. If there is some and no list, write the list with your first change; later, ask before adding to it. The rules apply to everything else.
 
-- New features go in modules, each in its own folder, outside the old code. Corrections of old code can stay there, with a test.
+- New features go in modules outside the old code, each with its tests in a folder of its own. Old code can be corrected and tidied where it is, with a test.
 - Old code uses modules only through their interface. Modules reach a piece of old code through one module made for that.
 - Leave old code where it is until the maintainer asks to convert it, also when a new feature touches it. Then, for one module at a time: test what the piece does today, let the maintainer choose which behaviours stay, move it, delete the old code and shorten the list, in one change.
 - Avoid a rewrite from zero. If it has to be one, first list what the old program does, and let the maintainer choose what stays.

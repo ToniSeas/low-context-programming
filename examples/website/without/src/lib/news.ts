@@ -1,38 +1,30 @@
-import { getCollection, type CollectionEntry } from 'astro:content';
-import { localUrl, type Lang } from '../i18n';
+import { getCollection } from "astro:content";
+import type { Lang } from "./i18n";
+import { published } from "./posts";
 
-export interface Post {
-  id: string;
-  date: Date;
-  title: string;
-  /** The language of the title and the text: English where there is no translation. */
-  lang: Lang;
-  entry: CollectionEntry<'news'> | CollectionEntry<'newsEs'>;
+/**
+ * Every page gets its posts from here, so a draft cannot slip through.
+ * `title` and `body` are in `textLang`: English where there is no translation.
+ */
+export async function getPosts(lang: Lang) {
+  const all = await getCollection("news");
+  const translations = await getCollection("newsEs");
+
+  // A misnamed translation would otherwise go unnoticed, with the post staying in English.
+  const orphan = translations.find((translation) => !all.some((post) => post.id === translation.id));
+  if (orphan) throw new Error(`src/content/news-es/${orphan.id}.md has no post of that name in src/content/news/`);
+
+  return published(all).map((post) => {
+    const translation = lang === "es" ? translations.find(({ id }) => id === post.id) : undefined;
+    const textLang: Lang = translation ? "es" : "en";
+    return {
+      id: post.id,
+      date: post.data.date,
+      title: (translation ?? post).data.title,
+      textLang,
+      body: translation ?? post,
+    };
+  });
 }
 
-/** All published posts, the newest first. Every page must get its posts from here. */
-export async function getPosts(lang: Lang): Promise<Post[]> {
-  const all = await getCollection('news');
-  const translations = await getCollection('newsEs');
-
-  // A misnamed translation would otherwise be ignored without a word.
-  const orphan = translations.find(({ id }) => !all.some((post) => post.id === id));
-  if (orphan) throw new Error(`src/content/news-es/${orphan.id}.md has no English post of that name`);
-
-  return all
-    .filter(({ data }) => !data.draft)
-    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id))
-    .map((original) => {
-      const translation = lang === 'es' ? translations.find(({ id }) => id === original.id) : undefined;
-      const entry = translation ?? original;
-      return {
-        id: original.id,
-        date: original.data.date,
-        title: entry.data.title,
-        lang: translation ? lang : 'en',
-        entry,
-      };
-    });
-}
-
-export const postUrl = (lang: Lang, id: string) => localUrl(lang, `/news/${encodeURIComponent(id)}/`);
+export type NewsPost = Awaited<ReturnType<typeof getPosts>>[number];

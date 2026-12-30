@@ -1,0 +1,16 @@
+---
+import { languageAt, languagePaths } from "../../../languages/languages";
+import PostList from "../../../news/PostList.astro";
+import Frame from "../../../page-frame/Frame.astro";
+
+export function getStaticPaths() {
+  return languagePaths.map(({ lang }) => ({ params: { lang } }));
+}
+
+const title = { en: "News", es: "Noticias" }[languageAt(Astro.url.pathname)];
+---
+
+<Frame title={title}>
+  <h1>{title}</h1>
+  <PostList />
+</Frame>
