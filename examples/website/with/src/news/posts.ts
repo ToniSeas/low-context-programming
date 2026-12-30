@@ -1,39 +1,48 @@
-/** How other parts of the site read posts. Drafts are never among them (see collection.ts). */
-import { getCollection, type CollectionEntry } from 'astro:content';
-import { addressIn, type Language } from '../languages/languages';
-import { checkDate, checkFileEndings } from './mistakes';
+import { getCollection, type CollectionEntry } from "astro:content";
+import { addressIn, type Language } from "../languages/languages";
 
-/** A post as one language of the site shows it. */
 export interface Post {
+  /** The last part of its address. */
+  name: string;
   address: string;
-  title: string;
   date: Date;
-  /** The language of title and text: English on the Spanish site if there is no translation. */
-  language: Language;
-  /** What to render as the text. */
-  content: CollectionEntry<'news'> | CollectionEntry<'newsInSpanish'>;
+  title: string;
+  /** The language of `title` and `text`: English where the post isn't translated. */
+  textLanguage: Language;
+  /** What Astro's `render` takes. */
+  text: CollectionEntry<"posts" | "spanishPosts">;
 }
 
-/** All published posts, the newest first; posts of the same day by file name. */
+/** All posts that are not drafts, as the site in `language` shows them, the newest first. */
 export async function publishedPosts(language: Language): Promise<Post[]> {
-  checkFileEndings();
-  const posts = await getCollection('news');
-  await Promise.all(posts.map((post) => checkDate(post.id)));
-  posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || a.id.localeCompare(b.id));
-  const translations = language === 'es' ? await getCollection('newsInSpanish') : [];
-  return posts.map((post) => {
-    const translation = translations.find(({ id }) => id === post.id);
-    const content = translation ?? post;
-    return {
-      address: addressIn(language, `/news/${encodeURIComponent(post.id)}/`),
-      title: content.data.title,
-      date: post.data.date,
-      language: translation ? language : 'en',
-      content,
-    };
-  });
+  const posts = await getCollection("posts");
+  const translations = await spanishByName(posts);
+  return (
+    posts
+      .filter((post) => !post.data.draft)
+      // posts of the same day: by name, so that every build and both languages have the same order
+      .sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || a.id.localeCompare(b.id))
+      .map((post) => {
+        const translation = language === "es" ? translations.get(post.id) : undefined;
+        const text = translation ?? post;
+        return {
+          name: post.id,
+          address: addressIn(language, encodeURI(`/news/${post.id}/`)),
+          date: post.data.date,
+          title: text.data.title,
+          textLanguage: translation ? "es" : "en",
+          text,
+        };
+      })
+  );
 }
 
-export async function postPaths(language: Language) {
-  return (await publishedPosts(language)).map((post) => ({ params: { name: post.content.id }, props: { post } }));
+/** The translations by the name of their post. A translation of no post stops the build. */
+async function spanishByName(posts: CollectionEntry<"posts">[]) {
+  const names = new Set(posts.map((post) => post.id));
+  const translations = await getCollection("spanishPosts");
+  for (const { id } of translations) {
+    if (!names.has(id)) throw new Error(`Translation "posts-es/${id}.md": there is no post "posts/${id}.md".`);
+  }
+  return new Map(translations.map((translation) => [translation.id, translation]));
 }

@@ -1,14 +1,30 @@
 ---
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
-import { splitUrl, ui } from '../i18n';
-import '../styles/global.css';
+import "../styles/global.css";
+import { langOf, localUrl, switchUrl, text } from "../lib/i18n";
 
 interface Props {
   title?: string;
 }
+
 const { title } = Astro.props;
-const { lang } = splitUrl(Astro.url.pathname);
+// The dev server also answers without the trailing slash.
+const path = Astro.url.pathname.replace(/\/?$/, "/");
+const lang = langOf(path);
+const other = lang === "en" ? "es" : "en";
+const t = text[lang];
+const home = localUrl("/", lang);
+const links = [
+  { href: home, label: t.home },
+  { href: localUrl("/news/", lang), label: t.news },
+  { href: localUrl("/products/", lang), label: t.products },
+];
+
+// "page" for the page itself, "true" for the section a page belongs to (a single post).
+function current(href: string) {
+  if (path === href) return "page";
+  if (href !== home && path.startsWith(href)) return "true";
+  return undefined;
+}
 ---
 
 <!doctype html>
@@ -17,13 +33,25 @@ const { lang } = splitUrl(Astro.url.pathname);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>{title ? `${title} · Corn & Rye` : `Corn & Rye · ${ui[lang].bakery}`}</title>
+    <title>{title ? `${title} · Corn & Rye` : "Corn & Rye"}</title>
   </head>
   <body>
-    <Header />
+    <header>
+      <a class="brand" href={home}>Corn &amp; Rye</a>
+      <nav aria-label={t.navLabel}>
+        <ul>
+          {links.map(({ href, label }) => (
+            <li><a href={href} aria-current={current(href)}>{label}</a></li>
+          ))}
+          <li><a href={switchUrl(path, other)} lang={other} hreflang={other}>{t.otherLanguage}</a></li>
+        </ul>
+      </nav>
+    </header>
     <main>
       <slot />
     </main>
-    <Footer />
+    <footer>
+      <p>Corn &amp; Rye · {t.bakery}</p>
+    </footer>
   </body>
 </html>

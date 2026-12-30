@@ -1,0 +1,115 @@
+:root {
+  --paper: #fbf6ec;
+  --ink: #33261a;
+  --crust: #8a4b12;
+  --line: #e4d5ba;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 40rem;
+  padding: 0 1.25rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.0625rem/1.6 Georgia, serif;
+  overflow-wrap: break-word;
+}
+
+header,
+footer {
+  padding: 1.25rem 0;
+  border-color: var(--line);
+  border-style: solid;
+  border-width: 0;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  border-bottom-width: 2px;
+}
+
+footer {
+  margin-top: 3rem;
+  border-top-width: 2px;
+  font-size: 0.9rem;
+}
+
+.name {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: bold;
+}
+
+nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+a {
+  color: var(--crust);
+}
+
+nav a[aria-current] {
+  color: var(--ink);
+  font-weight: bold;
+  text-decoration-thickness: 3px;
+}
+
+h1,
+h2 {
+  line-height: 1.25;
+}
+
+th {
+  padding-right: 2rem;
+  text-align: left;
+  font-weight: normal;
+}
+
+.posts,
+.products {
+  padding: 0;
+  list-style: none;
+}
+
+.posts li,
+.products li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.posts time {
+  display: block;
+}
+
+time {
+  font-size: 0.9rem;
+}
+
+.note {
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+.products h2,
+.products p {
+  margin: 0;
+}
+
+.price,
+.total {
+  font-weight: bold;
+}
+
+.quantity {
+  width: 5rem;
+  font: inherit;
+}
+
+.quantity:invalid {
+  outline: 2px solid #b00020;
+}

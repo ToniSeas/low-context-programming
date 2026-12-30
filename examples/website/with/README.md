@@ -1,41 +1,46 @@
 # Corn & Rye
 
-The website of the bakery, built with Astro 7: home page with opening hours and
-latest news, news posts written in Markdown, and the products with their prices.
-Every page is in English and, at the same address after `/es`, in Spanish.
+The website of the bakery Corn & Rye: opening hours, news and products, in
+English and in Spanish. It is built with Astro into plain files.
 
 ## Commands
 
-- `npm run dev` shows the site while you work on it.
-- `npm run build` writes the finished site to `dist`.
-- `npm test` checks the types and runs every test.
+- `npm test`: checks the types and runs every test
+- `npm run dev`: shows the site while you edit it
+- `npm run build`: writes the finished site to `dist/`
+- `npm run preview`: serves `dist/`
 
-The host has to answer unknown addresses with `dist/404.html`, and the site has
-to be at the root of its domain.
+The web server must answer unknown addresses with `dist/404.html`.
 
 ## Modules
 
-| Folder | Job |
-| --- | --- |
-| `src/home` | The home page, put together from other modules |
-| `src/opening-hours` | The opening hours |
-| `src/news` | News posts, their list and pages ([how to write one](src/news/README.md)) |
-| `src/products` | The products page, prices, the discount and what an order costs |
-| `src/layout` | Header, navigation, footer and the look of every page |
-| `src/languages` | Which language an address is in, and the same page in the other one |
-| `src/not-found` | The page for unknown addresses |
-| `src/site-test` | Builds and serves the site for tests |
+- `src/pages/`: which address shows what (Astro requires this folder)
+- `src/page-frame/`: header, navigation, footer and styles of every page
+- `src/languages/`: which languages there are and the address of a page in each
+- `src/opening-hours/`: the opening hours
+- `src/news/`: the posts, their lists and their pages ([more](src/news/README.md))
+- `src/products/`: the products and their prices
+- `src/order/`: what an order of the products costs, with the discount
+- `src/money/`: how an amount in euros is written in each language
+- `src/not-found/`: what an unknown address shows
+- `testing/`: builds a copy of the site for the tests
 
-`src/pages` only gives each page its address, and `src/content.config.ts` only
-registers the news posts. Astro requires both there.
+Also in `src/`: `content.config.ts`, where Astro expects the collections.
 
-## Where to change what
+## To change
 
-- Write or publish a post: `src/news/posts`; translate it: `src/news/posts-es`
-- Opening hours: `src/opening-hours/OpeningHours.astro` (both languages), and the expected hours in its test
-- Product or price: `src/products/ProductsPage.astro`, and the expected lists in its test
-- Discount: `src/products/order.ts` (its sentence on the home and products pages: `src/products/Discount.astro`), and the expected totals and sentences in the products test
-- Any other text: each module has its texts in both languages beside where they are shown
-- Navigation, footer, colours: `src/layout`
-- New page: a module folder for it, a file in `src/pages` and one in `src/pages/es`,
-  a link in `src/layout/Page.astro`
+- Write, translate or publish a news post: [src/news/README.md](src/news/README.md)
+- A price or a product: `src/products/products.ts`
+- The discount: `src/order/total.ts`; its sentence, on the home and products
+  pages: `src/order/DiscountNote.astro`
+- The opening hours: `src/opening-hours/OpeningHours.astro`
+- The navigation or footer: `src/page-frame/Frame.astro`
+- Colours and layout: `src/page-frame/styles.css`
+- A new page: a file in `src/pages/[...lang]/`, which makes it in both
+  languages, and a link in `Frame.astro`
+
+Each module keeps its own texts in both languages, next to each other.
+Left out of the order: without JavaScript there is no total, and amounts too
+large to add up exactly are not refused.
+
+Tests of prices, hours and texts state the expected values, so change them too.

@@ -1,0 +1,32 @@
+---
+// What the quantities entered in the page's `Quantity` fields cost, with the discount.
+import DiscountNote from "./DiscountNote.astro";
+---
+
+<DiscountNote />
+<p class="total">Total: <span role="status"></span></p>
+
+<script>
+  import { languageAt } from "../languages/languages";
+  import { formatEuros } from "../money/euros";
+  import { orderCents } from "./total";
+
+  const fields = [...document.querySelectorAll<HTMLInputElement>("input.quantity")];
+  const status = document.querySelector(".total [role=status]")!;
+  const language = languageAt(location.pathname);
+
+  function showTotal() {
+    // a total that leaves out a mistyped field would look right, so none is shown
+    if (!fields.every((field) => field.validity.valid)) {
+      status.textContent = "—";
+      return;
+    }
+    const lines = fields.map((field) => ({ cents: Number(field.dataset.cents), count: Number(field.value) }));
+    status.textContent = formatEuros(orderCents(lines) / 100, language);
+  }
+
+  for (const field of fields) field.addEventListener("input", showTotal);
+  // the browser may fill the fields again when somebody comes back to the page
+  addEventListener("pageshow", showTotal);
+  showTotal();
+</script>

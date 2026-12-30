@@ -1,12 +1,13 @@
 ---
-import { languageOf, locales } from '../languages/languages';
+import { languageAt } from "../languages/languages";
 
 interface Props {
   date: Date;
 }
 const { date } = Astro.props;
-// A date in a post has no time zone and is read as UTC; format it as UTC to keep the day.
-const text = date.toLocaleDateString(locales[languageOf(Astro.url)], { dateStyle: 'long', timeZone: 'UTC' });
+const locale = { en: "en-GB", es: "es-ES" }[languageAt(Astro.url.pathname)];
+// A post's date is a day without a time, read as UTC: formatting in another zone could shift it.
+const day = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(date);
 ---
 
-<time datetime={date.toISOString().slice(0, 10)}>{text}</time>
+<time datetime={date.toISOString().slice(0, 10)}>{day}</time>

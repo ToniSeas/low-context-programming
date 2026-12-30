@@ -1,20 +1,22 @@
 ---
-import { splitUrl, ui } from '../i18n';
-import { postUrl, type Post } from '../lib/news';
-import PostDate from './PostDate.astro';
+import PostDate from "./PostDate.astro";
+import { langOf, text } from "../lib/i18n";
+import type { NewsPost } from "../lib/news";
+import { postUrl } from "../lib/posts";
 
 interface Props {
-  posts: Post[];
+  posts: NewsPost[];
 }
+
 const { posts } = Astro.props;
-const { lang } = splitUrl(Astro.url.pathname);
+const lang = langOf(Astro.url.pathname);
 ---
 
 <ul class="posts">
   {posts.map((post) => (
     <li>
-      <a href={postUrl(lang, post.id)} lang={post.lang === lang ? undefined : post.lang}>{post.title}</a>
-      {post.lang !== lang && <span>{' '}({ui[lang].inEnglish})</span>}
+      <a href={postUrl(post, lang)} lang={post.textLang !== lang ? post.textLang : undefined}>{post.title}</a>
+      {post.textLang !== lang && <Fragment>{" "}<span class="note">({text[lang].inOtherLanguage})</span></Fragment>}
       <PostDate date={post.date} />
     </li>
   ))}

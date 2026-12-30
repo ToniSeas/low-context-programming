@@ -1,0 +1,57 @@
+---
+// The whole HTML page around a page's content: head, header with navigation, footer.
+// The header's `a[hreflang]` is the link to the same page in the other language.
+import { addressIn, languageAt, languageNames, otherThan } from "../languages/languages";
+import "./styles.css";
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+const language = languageAt(Astro.url.pathname);
+const other = otherThan(language);
+const text = {
+  en: { main: "Main", home: "Home", news: "News", products: "Products", bakery: "Bakery" },
+  es: { main: "Principal", home: "Inicio", news: "Noticias", products: "Productos", bakery: "Panadería" },
+}[language];
+const navigation = [
+  { name: text.home, address: "/" },
+  { name: text.news, address: "/news/" },
+  { name: text.products, address: "/products/" },
+];
+const here = addressIn("en", Astro.url.pathname).replace(/\/?$/, "/");
+
+/** "page" for the page itself, "true" for the section that a post is in. */
+function current(address: string) {
+  if (here === address) return "page";
+  return address !== "/" && here.startsWith(address) ? "true" : undefined;
+}
+---
+
+<!doctype html>
+<html lang={language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · Corn &amp; Rye</title>
+  </head>
+  <body>
+    <header>
+      <p class="name">Corn &amp; Rye</p>
+      <nav aria-label={text.main}>
+        {
+          navigation.map(({ name, address }) => (
+            <a href={addressIn(language, address)} aria-current={current(address)}>
+              {name}
+            </a>
+          ))
+        }
+      </nav>
+      <a href={addressIn(other, Astro.url.pathname)} hreflang={other} lang={other}>{languageNames[other]}</a>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer>Corn &amp; Rye · {text.bakery}</footer>
+  </body>
+</html>

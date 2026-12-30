@@ -1,0 +1,19 @@
+---
+// The field for how many of one product are ordered. `OrderTotal` on the same page adds up all of them.
+interface Props {
+  euros: number;
+  /** The id of the element that names the product. */
+  labelledBy: string;
+}
+const { euros, labelledBy } = Astro.props;
+---
+
+<input
+  class="quantity"
+  type="number"
+  min="0"
+  step="1"
+  placeholder="0"
+  aria-labelledby={labelledBy}
+  data-cents={Math.round(euros * 100)}
+/>

@@ -1,0 +1,34 @@
+---
+// Links to the published posts, the newest first; `limit` keeps only that many.
+import { languageAt } from "../languages/languages";
+import PostDate from "./PostDate.astro";
+import { publishedPosts } from "./posts";
+
+interface Props {
+  limit?: number;
+}
+const language = languageAt(Astro.url.pathname);
+const posts = (await publishedPosts(language)).slice(0, Astro.props.limit);
+const text = {
+  en: { none: "No news yet.", inEnglish: "" },
+  es: { none: "Todavía no hay noticias.", inEnglish: "(en inglés)" },
+}[language];
+---
+
+{
+  posts.length === 0 ? (
+    <p>{text.none}</p>
+  ) : (
+    <ul class="posts">
+      {posts.map((post) => (
+        <li>
+          <a href={post.address} lang={post.textLanguage === language ? undefined : post.textLanguage}>
+            {post.title}
+          </a>
+          <PostDate date={post.date} />
+          {post.textLanguage !== language && <span class="note">{text.inEnglish}</span>}
+        </li>
+      ))}
+    </ul>
+  )
+}

@@ -1,4 +1,6 @@
-import { defineConfig } from 'vitest/config';
+import { defineConfig } from "vitest/config";
 
-// Every test file builds the whole site, which takes a while.
-export default defineConfig({ test: { testTimeout: 120_000, hookTimeout: 120_000 } });
+export default defineConfig({
+  // each test file builds a whole site
+  test: { testTimeout: 30_000, hookTimeout: 120_000 },
+});
