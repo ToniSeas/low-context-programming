@@ -17,7 +17,7 @@ DOCUMENTS = [path for path in ROOT.glob("**/*.md") if not {".venv", "with", "wit
 
 def test_the_page_stands_alone():
     links = re.findall(r"\]\(|https?://|`[^`]+\.md`", PAGE)
-    assert links == [], "LCP.md is given to an AI without the rest of this repository, so it can't point to anything"
+    assert links == [], "LCP.md is copied into projects without the rest of this repository, so it can't point to anything"
 
 
 @pytest.mark.parametrize("example", ["website", "expenses"])

@@ -2,7 +2,7 @@
 
 @LCP.md
 
-If the 19 rules of LCP aren't in your context yet, read [LCP.md](LCP.md) before you change anything. This repository follows them.
+Whoever changes something here, a person or an AI, follows the 19 rules of [LCP.md](LCP.md). Read them first if you don't have them in mind.
 
 - `uvx --with lizard==1.26.2 pytest` runs every test.
 - A change of `LCP.md` goes through the steps of [CONTRIBUTING.md](CONTRIBUTING.md#changing-the-page), because the examples were made with the page.

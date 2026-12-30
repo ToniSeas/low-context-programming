@@ -4,9 +4,9 @@ Questions and ideas go in [issues](https://github.com/ToniSeas/low-context-progr
 
 ## Changing the page
 
-An improvement to `LCP.md` has to be shown, not felt. It is easy to be fooled: a rule that told the AI what to read looked obvious, was measured, changed nothing, and went.
+An improvement to `LCP.md` has to be shown, not felt. It is easy to be fooled: a rule about what to read before a change looked obvious, was measured, changed nothing, and went.
 
-1. **Find who defined it.** A rule is a known practice with a source in [SOURCES.md](SOURCES.md), and so is the way it is written for an AI. LCP doesn't invent rules or numbers that somebody else has already worked out.
+1. **Find who defined it.** A rule is a known practice with a source in [SOURCES.md](SOURCES.md). People and AI read the same page, so each sentence has to make sense for somebody who writes alone, and for an AI that helps. LCP doesn't invent rules or numbers that somebody else has already worked out.
 2. **Say what should change, before measuring.** Write in the pull request which measure should get better, and why.
 3. **Make the same programs with both pages.** Each example is made three times with the old page and three times with the new one, by new AI sessions:
 
